@@ -1,0 +1,18 @@
+# Build output
+out/
+app/bin/
+app/obj/
+hook/bin/
+*.obj
+*.exp
+*.lib
+*.pdb
+*.ilk
+
+# Editors
+.vs/
+.vscode/
+*.user
+
+# Claude Code local settings
+.claude/settings.local.json
