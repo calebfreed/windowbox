@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TaskbarStyler.Pages.StartMenuPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:TaskbarStyler.Controls">
+
+    <ScrollViewer>
+        <StackPanel MaxWidth="{StaticResource PageMaxWidth}" Padding="{StaticResource PagePadding}" Spacing="4">
+            <TextBlock Text="Start menu" Style="{StaticResource TitleTextBlockStyle}" Margin="0,0,0,18" />
+
+            <c:PreviewControl ShowStartMenu="True" />
+
+            <TextBlock Text="Background" Style="{StaticResource SectionHeaderStyle}" />
+            <c:SettingsCard Header="Use the taskbar's style" Description="Keep the Start menu matching the taskbar">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE71B;" />
+                </c:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="MatchToggle" Toggled="MatchToggle_Toggled" />
+            </c:SettingsCard>
+            <c:SettingsCard x:Name="ModeCard" Header="Style" Description="How the Start menu's background is drawn">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE771;" />
+                </c:SettingsCard.HeaderIcon>
+                <ComboBox x:Name="ModeBox" MinWidth="200" SelectionChanged="ModeBox_SelectionChanged" />
+            </c:SettingsCard>
+            <c:SettingsCard x:Name="ColorCard" Header="Color" Description="Tint for solid color and blur">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE790;" />
+                </c:SettingsCard.HeaderIcon>
+                <c:ColorSwatchButton x:Name="ColorButton" />
+            </c:SettingsCard>
+            <c:SettingsCard x:Name="OpacityCard" Header="Opacity" Description="Lower lets more of what's behind through">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE706;" />
+                </c:SettingsCard.HeaderIcon>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Slider x:Name="OpacitySlider" Width="200" Minimum="0" Maximum="100" StepFrequency="1"
+                            VerticalAlignment="Center" ValueChanged="OpacitySlider_ValueChanged" />
+                    <TextBlock x:Name="OpacityValue" Width="38" VerticalAlignment="Center" TextAlignment="Right" />
+                </StackPanel>
+            </c:SettingsCard>
+
+            <TextBlock Text="Shape" Style="{StaticResource SectionHeaderStyle}" />
+            <c:SettingsCard Header="Hide the outline" Description="The thin border around the menu">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE739;" />
+                </c:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="HideOutlineToggle" Toggled="HideOutlineToggle_Toggled" />
+            </c:SettingsCard>
+            <c:SettingsCard Header="Custom corner roundness" Description="Off uses Windows' own corners">
+                <c:SettingsCard.HeaderIcon>
+                    <PathIcon Data="M4,17 L4,10 C4,6.7 6.7,4 10,4 L17,4 L17,6 L10,6 C7.8,6 6,7.8 6,10 L6,17 Z" />
+                </c:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="CornersToggle" Toggled="CornersToggle_Toggled" />
+            </c:SettingsCard>
+            <c:SettingsCard x:Name="CornersCard" Header="Corner radius" Description="0 for square corners">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Slider x:Name="CornersSlider" Width="200" Minimum="0" Maximum="24" StepFrequency="1"
+                            VerticalAlignment="Center" ValueChanged="CornersSlider_ValueChanged" />
+                    <TextBlock x:Name="CornersValue" Width="38" VerticalAlignment="Center" TextAlignment="Right" />
+                </StackPanel>
+            </c:SettingsCard>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

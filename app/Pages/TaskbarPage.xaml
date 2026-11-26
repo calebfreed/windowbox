@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TaskbarStyler.Pages.TaskbarPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:TaskbarStyler.Controls">
+
+    <ScrollViewer>
+        <StackPanel MaxWidth="{StaticResource PageMaxWidth}" Padding="{StaticResource PagePadding}" Spacing="4">
+            <TextBlock Text="Taskbar" Style="{StaticResource TitleTextBlockStyle}" Margin="0,0,0,18" />
+
+            <c:PreviewControl ShowStartMenu="False" />
+
+            <TextBlock Text="Background" Style="{StaticResource SectionHeaderStyle}" />
+            <c:SettingsCard Header="Style" Description="How the taskbar's background is drawn">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE771;" />
+                </c:SettingsCard.HeaderIcon>
+                <ComboBox x:Name="ModeBox" MinWidth="200" SelectionChanged="ModeBox_SelectionChanged" />
+            </c:SettingsCard>
+            <c:SettingsCard x:Name="ColorCard" Header="Color" Description="Tint for solid color and blur">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE790;" />
+                </c:SettingsCard.HeaderIcon>
+                <c:ColorSwatchButton x:Name="ColorButton" />
+            </c:SettingsCard>
+            <c:SettingsCard x:Name="OpacityCard" Header="Opacity" Description="Lower lets more of your wallpaper through">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE706;" />
+                </c:SettingsCard.HeaderIcon>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Slider x:Name="OpacitySlider" Width="200" Minimum="0" Maximum="100" StepFrequency="1"
+                            VerticalAlignment="Center" ValueChanged="OpacitySlider_ValueChanged" />
+                    <TextBlock x:Name="OpacityValue" Width="38" VerticalAlignment="Center" TextAlignment="Right" />
+                </StackPanel>
+            </c:SettingsCard>
+
+            <TextBlock Text="Details" Style="{StaticResource SectionHeaderStyle}" />
+            <c:SettingsCard Header="Hide the top line" Description="The thin line along the taskbar's top edge">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE738;" />
+                </c:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="HideLineToggle" Toggled="HideLineToggle_Toggled" />
+            </c:SettingsCard>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

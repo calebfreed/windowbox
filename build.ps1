@@ -19,8 +19,12 @@ $cl = "cl /nologo /std:c++20 /EHsc /O2 /MT /W3 /permissive- /DUNICODE /D_UNICODE
 cmd /c "call `"$vcvars`" $arch >nul 2>nul && $cl"
 if ($LASTEXITCODE -ne 0) { throw 'TaskbarHook.dll failed to build.' }
 
-# --- C# app ---------------------------------------------------------------
-dotnet publish "$root\app\TaskbarStyler.csproj" -c Release -r "win-$arch" --self-contained false -o "$root\out" --nologo
+# --- C# app (WinUI 3) -------------------------------------------------------
+# Start from an empty .\out so files from older builds don't linger.
+if (Test-Path "$root\out") { Remove-Item "$root\out" -Recurse -Force }
+$platform = if ($arch -eq 'arm64') { 'ARM64' } else { 'x64' }
+dotnet publish "$root\app\TaskbarStyler.csproj" -c Release -r "win-$arch" -p:Platform=$platform `
+    --self-contained false -o "$root\out" --nologo
 if ($LASTEXITCODE -ne 0) { throw 'TaskbarStyler.exe failed to build.' }
 
 Write-Host "`nBuilt: $root\out\TaskbarStyler.exe" -ForegroundColor Green

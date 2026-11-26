@@ -28,6 +28,12 @@ static class Injector
 
     public static string LogDir => Path.Combine(DataDir, "logs");
 
+    /// <summary>True while at least one Start menu host process has the hook.</summary>
+    public static bool StartMenuConnected
+    {
+        get { lock (StartMenuPids) return StartMenuPids.Count > 0; }
+    }
+
     /// <summary>True when the hook is already running inside the current explorer.exe.</summary>
     public static bool IsHooked
     {

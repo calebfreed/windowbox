@@ -1,4 +1,6 @@
+using Microsoft.UI;
 using Microsoft.Win32;
+using Color = Windows.UI.Color;
 
 namespace TaskbarStyler;
 
@@ -10,7 +12,7 @@ public sealed class StyleSettings
     const string KeyPath = @"Software\TaskbarStyler";
 
     public StyleMode Mode { get; set; } = StyleMode.Acrylic;
-    public Color Color { get; set; } = Color.FromArgb(0x20, 0x20, 0x20);
+    public Color Color { get; set; } = FromRgb(0x202020);
     public int Opacity { get; set; } = 40;          // 0-100
     public bool HideBorder { get; set; }
     public bool Paused { get; set; }
@@ -18,7 +20,12 @@ public sealed class StyleSettings
     // Start menu
     public bool StartMatchTaskbar { get; set; } = true;
     public StyleMode StartMode { get; set; } = StyleMode.Acrylic;
-    public Color StartColor { get; set; } = Color.FromArgb(0x20, 0x20, 0x20);
+    public Color StartColor { get; set; } = FromRgb(0x202020);
+
+    /// <summary>The Start menu's effective style, after "use the taskbar's style".</summary>
+    public StyleMode EffectiveStartMode => StartMatchTaskbar ? Mode : StartMode;
+    public Color EffectiveStartColor => StartMatchTaskbar ? Color : StartColor;
+    public int EffectiveStartOpacity => StartMatchTaskbar ? Opacity : StartOpacity;
     public int StartOpacity { get; set; } = 40;
     public bool StartHideBorder { get; set; }
     public int StartCornerRadius { get; set; } = -1;   // -1 = Windows default, else 0-24
@@ -45,7 +52,8 @@ public sealed class StyleSettings
     }
 
     static int ToRgb(Color c) => (c.R << 16) | (c.G << 8) | c.B;
-    static Color FromRgb(int rgb) => Color.FromArgb((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
+    static Color FromRgb(int rgb) =>
+        ColorHelper.FromArgb(255, (byte)((rgb >> 16) & 0xFF), (byte)((rgb >> 8) & 0xFF), (byte)(rgb & 0xFF));
 
     /// <summary>Writes settings. <paramref name="active"/> tells the hook whether to style at all.</summary>
     public void Save(bool active)
@@ -119,7 +127,7 @@ static class StartupSetting
         set
         {
             using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-            if (value) key.SetValue(Name, $"\"{Application.ExecutablePath}\"");
+            if (value) key.SetValue(Name, $"\"{Environment.ProcessPath}\" --background");
             else key.DeleteValue(Name, false);
         }
     }

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TaskbarStyler.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:TaskbarStyler.Controls">
+
+    <ScrollViewer>
+        <StackPanel MaxWidth="{StaticResource PageMaxWidth}" Padding="{StaticResource PagePadding}" Spacing="4">
+            <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}" Margin="0,0,0,8" />
+
+            <TextBlock Text="General" Style="{StaticResource SectionHeaderStyle}" />
+            <c:SettingsCard Header="Start with Windows" Description="Run in the tray when you sign in">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE7E8;" />
+                </c:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="StartupToggle" Toggled="StartupToggle_Toggled" />
+            </c:SettingsCard>
+            <c:SettingsCard Header="Pause styling" Description="Show the normal Windows look without quitting the app">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE769;" />
+                </c:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="PauseToggle" Toggled="PauseToggle_Toggled" />
+            </c:SettingsCard>
+            <c:SettingsCard Header="Quit Taskbar Styler" Description="Closing the window keeps it running in the tray. This puts Windows back to normal and exits.">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE7E8;" />
+                </c:SettingsCard.HeaderIcon>
+                <Button Content="Quit" Click="Quit_Click" />
+            </c:SettingsCard>
+
+            <TextBlock Text="Troubleshooting" Style="{StaticResource SectionHeaderStyle}" />
+            <c:SettingsCard Header="Logs" Description="What the helper in Explorer and the Start menu is doing">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE8B7;" />
+                </c:SettingsCard.HeaderIcon>
+                <Button Content="Open log folder" Click="OpenLogs_Click" />
+            </c:SettingsCard>
+            <c:SettingsCard x:Name="SnapshotCard" Header="Capture layout snapshot"
+                            Description="Saves the taskbar and Start menu layout to the log, for fixing things after a Windows update. Open Start within 5 seconds.">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE722;" />
+                </c:SettingsCard.HeaderIcon>
+                <Button x:Name="SnapshotButton" Content="Capture" Click="Snapshot_Click" />
+            </c:SettingsCard>
+
+            <TextBlock Text="About" Style="{StaticResource SectionHeaderStyle}" />
+            <c:SettingsCard x:Name="AboutCard" Header="Taskbar Styler">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE946;" />
+                </c:SettingsCard.HeaderIcon>
+                <HyperlinkButton Content="View on GitHub" NavigateUri="https://github.com/calebfreed/taskbar-styler" />
+            </c:SettingsCard>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -111,6 +111,10 @@ foreach ($img in $images) { $w.Write($img) }
 $w.Flush()
 [System.IO.File]::WriteAllBytes((Join-Path $root 'app\app.ico'), $out.ToArray())
 
+# PNG logo for the app's title bar and home page.
+New-Item -ItemType Directory -Force (Join-Path $root 'app\Assets') | Out-Null
+(Draw-Icon 128).Save((Join-Path $root 'app\Assets\logo.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+
 # Preview: the icon large, plus the small sizes at 1:1 on a light and a dark strip.
 $preview = New-Object System.Drawing.Bitmap(560, 300)
 $pg = [System.Drawing.Graphics]::FromImage($preview)

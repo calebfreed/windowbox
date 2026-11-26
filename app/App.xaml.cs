@@ -1,0 +1,73 @@
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+
+namespace TaskbarStyler;
+
+public partial class App : Application
+{
+    /// <summary>Set by Program.Main: started with Windows, so stay in the tray.</summary>
+    public static bool StartHidden { get; set; }
+
+    internal static AppState State { get; private set; } = null!;
+    internal static new App Current => (App)Application.Current;
+
+    MainWindow? _window;
+    TrayIcon? _tray;
+
+    public App()
+    {
+        InitializeComponent();
+        // This is a tray app: closing the window must not end it.
+        DispatcherShutdownMode = DispatcherShutdownMode.OnExplicitShutdown;
+        UnhandledException += (_, e) =>
+        {
+            SystemInfo.LogError("Unhandled", e.Exception);
+            e.Handled = true;
+        };
+    }
+
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        State = new AppState(DispatcherQueue.GetForCurrentThread());
+        State.SaveNow();
+
+        _tray = new TrayIcon(Path.Combine(AppContext.BaseDirectory, "app.ico"), "Taskbar Styler");
+        _tray.Clicked += ShowMainWindow;
+        _tray.ShowRequested += ShowMainWindow;
+        _tray.ExplorerRestarted += State.Hooks.HookTaskbar;
+        _tray.MenuProvider = () => new[]
+        {
+            new TrayIcon.MenuItem("Open Taskbar Styler", ShowMainWindow),
+            new TrayIcon.MenuItem("Pause styling", TogglePause, State.Settings.Paused),
+            TrayIcon.MenuItem.Separator,
+            new TrayIcon.MenuItem("Exit", Quit),
+        };
+        State.Hooks.ErrorRaised += message =>
+        {
+            if (_window?.Visible != true) _tray.ShowNotification("Taskbar Styler", message);
+        };
+
+        State.Hooks.Start();
+        if (!StartHidden) ShowMainWindow();
+    }
+
+    public void ShowMainWindow()
+    {
+        _window ??= new MainWindow();
+        _window.ShowAndFocus();
+    }
+
+    void TogglePause()
+    {
+        State.Settings.Paused = !State.Settings.Paused;
+        State.Apply();
+    }
+
+    public void Quit()
+    {
+        State.Shutdown();
+        _tray?.Dispose();
+        _window?.CloseForExit();
+        Exit();
+    }
+}

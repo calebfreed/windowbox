@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TaskbarStyler.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:TaskbarStyler.Controls">
+
+    <ScrollViewer>
+        <StackPanel MaxWidth="{StaticResource PageMaxWidth}" Padding="{StaticResource PagePadding}" Spacing="4">
+
+            <!-- Hero -->
+            <StackPanel Orientation="Horizontal" Spacing="18" Margin="0,0,0,22">
+                <Image Source="ms-appx:///Assets/logo.png" Width="60" Height="60" />
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="Make Windows yours" Style="{StaticResource TitleTextBlockStyle}" />
+                    <TextBlock Text="Restyle the real taskbar and Start menu. Changes apply instantly."
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </StackPanel>
+
+            <c:PreviewControl ShowStartMenu="True" />
+
+            <!-- Quick styles -->
+            <TextBlock Text="Quick styles" Style="{StaticResource SectionHeaderStyle}" />
+            <Grid x:Name="QuickStyles" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+            </Grid>
+
+            <!-- Status -->
+            <TextBlock Text="Status" Style="{StaticResource SectionHeaderStyle}" />
+            <c:SettingsCard x:Name="TaskbarStatus" Header="Taskbar" />
+            <c:SettingsCard x:Name="StartStatus" Header="Start menu" />
+            <c:SettingsCard Header="Pause styling" Description="Show the normal Windows look without quitting the app">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE769;" />
+                </c:SettingsCard.HeaderIcon>
+                <ToggleSwitch x:Name="PauseToggle" OnContent="Paused" OffContent="Styling" Toggled="PauseToggle_Toggled" />
+            </c:SettingsCard>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
