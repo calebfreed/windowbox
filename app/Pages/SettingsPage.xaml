@@ -49,7 +49,7 @@
                 <c:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE946;" />
                 </c:SettingsCard.HeaderIcon>
-                <HyperlinkButton Content="View on GitHub" NavigateUri="https://github.com/calebfreed/taskbar-styler" />
+                <HyperlinkButton Content="View on GitHub" NavigateUri="https://github.com/calebfreed/windowbox" />
             </c:SettingsCard>
         </StackPanel>
     </ScrollViewer>
