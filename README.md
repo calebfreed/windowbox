@@ -24,6 +24,18 @@ menu's corner roundness can be changed. Runs from the system tray.
   "Capture layout snapshot (debug)" option writes the full XAML tree there, which is how
   the element names above were found. Use it when a Windows update moves things around.
 
+## Troubleshooting
+
+- **Blur looks like a flat solid color:** Windows' Settings → Personalization → Colors →
+  *Transparency effects* is off (or Energy Saver turned it off). Windows then draws every blur,
+  its own included, as a solid color. Settings shows a warning with a link when this happens.
+- **Is it applied at all?** Each element the hook finds is checked 4 seconds later, and the log
+  shows what it's really drawing (`Check taskbar BackgroundFill: ... shown=...`). Settings
+  changes appear as `Applying: ...` lines.
+- If Windows resets a property the hook changed, the hook puts its value back and logs
+  `Windows reset ...`. When styling is paused or the app exits, Windows' own latest value is
+  restored.
+
 ## Build
 
 Needs the .NET 10 SDK and Visual Studio Build Tools with the C++ workload.

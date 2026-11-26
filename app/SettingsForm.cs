@@ -15,6 +15,18 @@ sealed class SettingsForm : Form
     readonly TableLayoutPanel _grid = new() { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Fill };
     bool _loading = true;
 
+    // Shown when a blur style is chosen but Windows' "Transparency effects" is off, which
+    // makes Windows draw every blur as a flat color.
+    readonly LinkLabel _blurWarning = new()
+    {
+        AutoSize = true,
+        MaximumSize = new Size(440, 0),
+        Margin = new Padding(3, 0, 3, 12),
+        Visible = false,
+        Text = "Blur needs Windows' \"Transparency effects\" setting, which is off. Until it's on, " +
+               "Windows shows blur as a solid color. Open color settings",
+    };
+
     // Taskbar
     readonly ComboBox _tbMode = NewModeCombo();
     readonly Button _tbColor = NewColorButton();
@@ -48,6 +60,15 @@ sealed class SettingsForm : Form
 
         _grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         _grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
+        const string linkText = "Open color settings";
+        _blurWarning.LinkArea = new LinkArea(_blurWarning.Text.Length - linkText.Length, linkText.Length);
+        _blurWarning.LinkClicked += (_, _) =>
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:colors") { UseShellExecute = true });
+        _grid.Controls.Add(_blurWarning, 0, _grid.RowCount);
+        _grid.SetColumnSpan(_blurWarning, 2);
+        _grid.RowCount++;
+        Activated += (_, _) => RefreshState(); // re-check after visiting Windows Settings
 
         Header("Taskbar", first: true);
         Row("Style", _tbMode);
@@ -141,8 +162,19 @@ sealed class SettingsForm : Form
         _stColor.Enabled = _stOpacity.Enabled = stColored;
         _stCorners.Enabled = s.StartCornerRadius >= 0;
 
+        bool blurChosen = s.Mode == StyleMode.Acrylic ||
+                          (s.StartMatchTaskbar ? s.Mode : s.StartMode) == StyleMode.Acrylic;
+        _blurWarning.Visible = blurChosen && !TransparencyEffectsOn();
+
         PaintColorButton(_tbColor, s.Color);
         PaintColorButton(_stColor, s.StartColor);
+    }
+
+    static bool TransparencyEffectsOn()
+    {
+        using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+            @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+        return key?.GetValue("EnableTransparency") is not int v || v != 0;
     }
 
     // ------------------------------------------------------------ layout helpers

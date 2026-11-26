@@ -23,7 +23,10 @@
 #include <winrt/Windows.UI.Xaml.Shapes.h>
 
 #include <algorithm>
+#include <atomic>
+#include <cwchar>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <set>
 #include <string>
@@ -178,51 +181,63 @@ static wux::Media::Brush MakeBrush(DWORD mode, DWORD color, DWORD opacity) {
     }
 }
 
-// Sets a property, or clears our local value so the Windows theme value comes back.
-template <typename T>
-static void SetOrClear(wux::DependencyObject const& o, wux::DependencyProperty const& prop, bool set, T const& value) {
-    if (set) o.SetValue(prop, winrt::box_value(value));
-    else o.ClearValue(prop);
+// C++/WinRT's IInspectable (the bare name is the classic COM interface).
+using Insp = winrt::Windows::Foundation::IInspectable;
+
+// One property we may override on an element, and the value we want (nullptr = leave
+// Windows' value alone).
+struct PropTarget {
+    wux::DependencyProperty prop{nullptr};
+    Insp value{nullptr};
+};
+
+static Insp CornerValue(Settings const& s) {
+    if (!s.active || s.startRadius < 0) return nullptr;
+    return winrt::box_value(wux::CornerRadiusHelper::FromUniformRadius(s.startRadius));
 }
 
-static void SetBrush(wux::DependencyObject const& o, wux::DependencyProperty const& prop,
-                     wux::Media::Brush const& brush) {
-    if (brush) o.SetValue(prop, brush);
-    else o.ClearValue(prop);
+static Insp BrushValue(bool use, wux::Media::Brush const& brush) {
+    return use && brush ? Insp(brush) : nullptr;
 }
 
-static void ApplyTo(wux::DependencyObject const& o, Part part, Settings const& s) {
+// The properties each part controls. The order must not depend on the settings.
+static std::vector<PropTarget> Desired(Part part, Settings const& s) {
     using wux::Controls::Border;
     using wux::Shapes::Shape;
 
     switch (part) {
     case Part::TaskbarFill:
-        SetBrush(o, Shape::FillProperty(), s.active ? MakeBrush(s.mode, s.color, s.opacity) : nullptr);
-        break;
-
+        return {{Shape::FillProperty(), BrushValue(s.active, MakeBrush(s.mode, s.color, s.opacity))}};
     case Part::TaskbarStroke:
-        SetBrush(o, Shape::FillProperty(), s.active && s.hideBorder ? Transparent() : nullptr);
-        break;
-
-    case Part::StartBackground: {
-        SetBrush(o, Border::BackgroundProperty(),
-                 s.active ? MakeBrush(s.StartMode(), s.StartColor(), s.StartOpacity()) : nullptr);
-        SetBrush(o, Border::BorderBrushProperty(), s.active && s.startHideBorder ? Transparent() : nullptr);
-        SetOrClear(o, Border::CornerRadiusProperty(), s.active && s.startRadius >= 0,
-                   wux::CornerRadiusHelper::FromUniformRadius(s.startRadius < 0 ? 0 : s.startRadius));
-        break;
-    }
-
+        return {{Shape::FillProperty(), BrushValue(s.active && s.hideBorder, Transparent())}};
+    case Part::StartBackground:
+        return {
+            {Border::BackgroundProperty(),
+             BrushValue(s.active, MakeBrush(s.StartMode(), s.StartColor(), s.StartOpacity()))},
+            {Border::BorderBrushProperty(), BrushValue(s.active && s.startHideBorder, Transparent())},
+            {Border::CornerRadiusProperty(), CornerValue(s)},
+        };
     case Part::StartOverlay:
         // With a custom background, Windows' extra tint would muddy the chosen color.
-        SetBrush(o, Border::BackgroundProperty(), s.active && s.StartMode() != 0 ? Transparent() : nullptr);
-        break;
-
+        return {{Border::BackgroundProperty(), BrushValue(s.active && s.StartMode() != 0, Transparent())}};
     case Part::StartShape:
-        SetOrClear(o, Border::CornerRadiusProperty(), s.active && s.startRadius >= 0,
-                   wux::CornerRadiusHelper::FromUniformRadius(s.startRadius < 0 ? 0 : s.startRadius));
-        break;
+        return {{Border::CornerRadiusProperty(), CornerValue(s)}};
     }
+    return {};
+}
+
+static bool SameValue(Insp const& a, Insp const& b) {
+    if (a == b) return true;
+    if (!a || !b) return false;
+    // Value types such as CornerRadius may come back re-boxed.
+    using CornerRef = winrt::Windows::Foundation::IReference<wux::CornerRadius>;
+    auto ca = a.try_as<CornerRef>(), cb = b.try_as<CornerRef>();
+    if (ca && cb) {
+        auto x = ca.Value(), y = cb.Value();
+        return x.TopLeft == y.TopLeft && x.TopRight == y.TopRight && x.BottomRight == y.BottomRight &&
+               x.BottomLeft == y.BottomLeft;
+    }
+    return false;
 }
 
 // Runs work on an element's UI thread. Explorer's XAML islands have a DispatcherQueue;
@@ -249,48 +264,230 @@ struct UiThread {
     }
 };
 
+// Our override of one property. Only touched on the element's UI thread.
+struct PropState {
+    wux::DependencyProperty prop{nullptr};
+    Insp ours{nullptr};      // the value we set; null while not overriding
+    Insp original{nullptr};  // Windows' latest local value, put back when we stop
+    int64_t token = 0;
+};
+
 struct Tracked {
     winrt::weak_ref<wux::DependencyObject> element;
     void* identity;
     Part part;
     UiThread ui;
+    std::vector<PropState> props;
 };
+using TrackedPtr = std::shared_ptr<Tracked>;
 
 static std::mutex g_lock;
-static std::vector<Tracked>* g_items = new std::vector<Tracked>();  // intentionally leaked
+static std::vector<TrackedPtr>* g_items = new std::vector<TrackedPtr>();  // intentionally leaked
+
+// Latest settings, so property callbacks don't hit the registry.
+static std::mutex g_settingsLock;
+static Settings* g_settings = nullptr;
+
+static Settings CurrentSettings() {
+    std::lock_guard lock(g_settingsLock);
+    if (!g_settings) g_settings = new Settings(ReadSettings());
+    return *g_settings;
+}
+
+static void StoreSettings(Settings const& s) {
+    std::lock_guard lock(g_settingsLock);
+    if (!g_settings) g_settings = new Settings(s);
+    else *g_settings = s;
+}
+
+// Set while we change a property, so our own change doesn't trigger the "Windows
+// changed it" callback.
+static thread_local bool t_applying = false;
+
+struct ApplyingScope {
+    ApplyingScope() { t_applying = true; }
+    ~ApplyingScope() { t_applying = false; }
+};
+
+static void Restore(wux::DependencyObject const& o, PropState& ps) {
+    if (!ps.original || ps.original == wux::DependencyProperty::UnsetValue()) o.ClearValue(ps.prop);
+    else o.SetValue(ps.prop, ps.original);
+    ps.ours = nullptr;
+    ps.original = nullptr;
+}
+
+// Called on the element's UI thread.
+static void Apply(Tracked& t, wux::DependencyObject const& o, Settings const& s) {
+    auto desired = Desired(t.part, s);
+    ApplyingScope scope;
+    for (size_t i = 0; i < desired.size() && i < t.props.size(); ++i) {
+        auto& ps = t.props[i];
+        if (auto const& value = desired[i].value) {
+            if (!ps.ours) ps.original = o.ReadLocalValue(ps.prop);
+            ps.ours = value;
+            o.SetValue(ps.prop, value);
+        } else if (ps.ours) {
+            Restore(o, ps);
+        }
+    }
+}
+
+static void LogReapply(Part part, bool viaStyle) {
+    static std::atomic<int> count{0};
+    if (++count > 20) return;  // enough to diagnose; don't flood the log
+    Log(std::wstring(viaStyle ? L"Windows restyled " : L"Windows reset ") + PartName(part) +
+        (viaStyle ? L" through a style or animation; can't override" : L"; re-applied"));
+}
+
+// ---- read-back check: what is the element really drawing a few seconds later?
+
+static std::wstring Hex(winrt::Windows::UI::Color c) {
+    wchar_t buf[16];
+    swprintf_s(buf, L"#%02X%02X%02X%02X", c.A, c.R, c.G, c.B);
+    return buf;
+}
+
+static std::wstring Describe(Insp const& v) {
+    if (!v) return L"null";
+    if (v == wux::DependencyProperty::UnsetValue()) return L"unset";
+    if (auto b = v.try_as<wux::Media::SolidColorBrush>()) return L"Solid " + Hex(b.Color());
+    if (auto b = v.try_as<wux::Media::AcrylicBrush>())
+        return L"Acrylic tint " + Hex(b.TintColor()) + L" x" + std::to_wstring(b.TintOpacity()).substr(0, 4) +
+               (b.BackgroundSource() == wux::Media::AcrylicBackgroundSource::HostBackdrop ? L" host" : L" app");
+    if (auto r = v.try_as<winrt::Windows::Foundation::IReference<wux::CornerRadius>>())
+        return L"Corner " + std::to_wstring(static_cast<int>(r.Value().TopLeft));
+    return std::wstring(winrt::get_class_name(v));
+}
+
+static void LogSettingsOnce(Settings const& s) {
+    static std::once_flag once;
+    std::call_once(once, [&] {
+        wchar_t buf[160];
+        swprintf_s(buf, L"Settings: active=%d mode=%u color=#%06X opacity=%u hideLine=%d", s.active, s.mode,
+                   s.color, s.opacity, s.hideBorder);
+        Log(buf);
+    });
+}
+
+static void Verify(Tracked const& t) {
+    auto e = t.element.get();
+    if (!e) {
+        Log(std::wstring(L"Check ") + PartName(t.part) + L": element is gone");
+        return;
+    }
+    std::wstring line = std::wstring(L"Check ") + PartName(t.part) + L":";
+    if (auto fe = e.try_as<wux::FrameworkElement>()) {
+        line += L" " + std::to_wstring(static_cast<int>(fe.ActualWidth())) + L"x" +
+                std::to_wstring(static_cast<int>(fe.ActualHeight())) +
+                (fe.IsLoaded() ? L" loaded" : L" NOT loaded") +
+                (fe.Visibility() == wux::Visibility::Visible ? L"" : L" HIDDEN") +
+                L" opacity " + std::to_wstring(fe.Opacity()).substr(0, 4);
+    }
+    for (auto const& ps : t.props) {
+        auto local = e.ReadLocalValue(ps.prop);
+        line += L" | ours=" + Describe(ps.ours) + L" local=" + (ps.ours && SameValue(local, ps.ours) ? L"ours" : Describe(local)) +
+                L" shown=" + Describe(e.GetValue(ps.prop));
+    }
+    Log(line);
+}
+
+static void VerifyLater(TrackedPtr const& t);
 
 static void PruneLocked() {
     auto& v = *g_items;
-    v.erase(std::remove_if(v.begin(), v.end(), [](Tracked const& t) { return !t.element.get(); }), v.end());
+    v.erase(std::remove_if(v.begin(), v.end(), [](TrackedPtr const& t) { return !t->element.get(); }), v.end());
 }
 
 // Called on the element's UI thread.
 static void Track(wux::DependencyObject const& element, Part part) {
     void* id = winrt::get_abi(element.as<winrt::Windows::Foundation::IUnknown>());
+    auto t = std::make_shared<Tracked>();
+    t->element = winrt::make_weak(element);
+    t->identity = id;
+    t->part = part;
+    t->ui = UiThread::For(element);
     {
         std::lock_guard lock(g_lock);
         PruneLocked();
-        for (auto& t : *g_items)
-            if (t.identity == id) return;
-        g_items->push_back({winrt::make_weak(element), id, part, UiThread::For(element)});
-        Log(std::wstring(L"Tracking ") + PartName(part));
+        for (auto& existing : *g_items)
+            if (existing->identity == id) return;
+        g_items->push_back(t);
     }
-    ApplyTo(element, part, ReadSettings());
+    Log(std::wstring(L"Tracking ") + PartName(part));
+
+    Settings s = CurrentSettings();
+    LogSettingsOnce(s);
+    for (auto const& d : Desired(part, s)) t->props.push_back({d.prop});
+
+    // Windows sometimes resets these properties itself (for example while the taskbar
+    // finishes starting up). When it does, remember its value and put ours back.
+    std::weak_ptr<Tracked> weak = t;
+    for (size_t i = 0; i < t->props.size(); ++i) {
+        t->props[i].token = element.RegisterPropertyChangedCallback(
+            t->props[i].prop, [weak, i](wux::DependencyObject const& sender, wux::DependencyProperty const&) {
+                if (t_applying) return;
+                try {
+                    auto tracked = weak.lock();
+                    if (!tracked) return;
+                    auto& ps = tracked->props[i];
+                    if (!ps.ours) return;
+                    auto local = sender.ReadLocalValue(ps.prop);
+                    if (SameValue(local, ps.ours)) {
+                        // Our local value is intact, so a style or animation is winning.
+                        if (!SameValue(sender.GetValue(ps.prop), ps.ours)) LogReapply(tracked->part, true);
+                        return;
+                    }
+                    ps.original = local;
+                    ApplyingScope scope;
+                    sender.SetValue(ps.prop, ps.ours);
+                    LogReapply(tracked->part, false);
+                } catch (...) {
+                }
+            });
+    }
+
+    Apply(*t, element, s);
+    VerifyLater(t);
+}
+
+static void VerifyLater(TrackedPtr const& t) {
+    std::thread([t] {
+        Sleep(4000);
+        t->ui.Run([t] {
+            try {
+                Verify(*t);
+            } catch (winrt::hresult_error const& e) {
+                Log(L"Check failed: " + std::wstring(e.message()));
+            } catch (...) {
+                Log(L"Check failed");
+            }
+        });
+    }).detach();
 }
 
 static void ApplyAll() {
     Settings s = ReadSettings();
-    std::vector<Tracked> copy;
+    StoreSettings(s);
+    {
+        wchar_t buf[200];
+        swprintf_s(buf, L"Applying: active=%d mode=%u color=#%06X opacity=%u | start match=%d mode=%u", s.active,
+                   s.mode, s.color, s.opacity, s.startMatch, s.startMode);
+        Log(buf);
+    }
+    std::vector<TrackedPtr> copy;
     {
         std::lock_guard lock(g_lock);
         PruneLocked();
         copy = *g_items;
     }
     for (auto const& t : copy) {
-        t.ui.Run([t, s] {
+        t->ui.Run([t, s] {
             try {
-                if (auto element = t.element.get()) ApplyTo(element, t.part, s);
+                if (auto element = t->element.get()) Apply(*t, element, s);
+            } catch (winrt::hresult_error const& e) {
+                Log(std::wstring(L"Apply failed on ") + PartName(t->part) + L": " + std::wstring(e.message()));
             } catch (...) {
+                Log(std::wstring(L"Apply failed on ") + PartName(t->part));
             }
         });
     }
