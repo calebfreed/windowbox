@@ -58,27 +58,30 @@ function Draw-Icon([int]$size) {
     $shine.Blend = $blend
     $g.FillPath($shine, $bg)
 
-    # The little taskbar along the bottom.
-    $bar = if ($tiny) { New-RoundedRect 32 168 192 56 22 } else { New-RoundedRect 40 174 176 44 22 }
-    $g.FillPath((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(235, 255, 255, 255))), $bar)
-    $dots = @(
-        @{ X = 92; C = [System.Drawing.Color]::FromArgb(255, 255, 120, 165) },
-        @{ X = 128; C = [System.Drawing.Color]::FromArgb(255, 160, 120, 255) },
-        @{ X = 164; C = [System.Drawing.Color]::FromArgb(255, 90, 205, 175) })
-    if (-not $tiny) {
-        foreach ($d in $dots) {
-            $g.FillEllipse((New-Object System.Drawing.SolidBrush($d.C)), ($d.X - 11), 185, 22, 22)
-        }
-    }
-
-    # Sparkles.
+    # Design "B": a four-pane window with a sparkle in the top-right pane.
+    # Tiny sizes (tray, 16-24 px) get bolder lines, a bigger sparkle and no dot so they stay crisp.
     $white = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::White)
-    if ($tiny) {
-        $g.FillPath($white, (New-Sparkle 128 92 66))
-    } else {
-        $g.FillPath($white, (New-Sparkle 120 96 60))
-        $g.FillPath($white, (New-Sparkle 186 54 22))
-        $g.FillEllipse($white, 62, 44, 14, 14)
+    $frameWidth = if ($tiny) { 22 } else { 15 }
+    $barWidth = if ($tiny) { 19 } else { 13 }
+    $inset = if ($tiny) { 46 } else { 51 }
+    $span = 256 - 2 * $inset
+
+    $framePen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, $frameWidth)
+    $framePen.LineJoin = 'Round'
+    $g.DrawPath($framePen, (New-RoundedRect $inset $inset $span $span 26))
+
+    $barPen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, $barWidth)
+    $g.DrawLine($barPen, 128, $inset, 128, 256 - $inset)
+    $g.DrawLine($barPen, $inset, 128, 256 - $inset, 128)
+
+    # Sparkle centered in the top-right pane.
+    $paneCenter = (128 + (256 - $inset)) / 2
+    $sparkleRadius = if ($tiny) { 30 } else { 27 }
+    $g.FillPath($white, (New-Sparkle $paneCenter ($inset + (128 - $inset) / 2 + 2) $sparkleRadius))
+
+    # A little "handle" dot in the bottom-left pane.
+    if (-not $tiny) {
+        $g.FillEllipse($white, 79, 156, 14, 14)
     }
 
     $g.Dispose()
@@ -91,10 +94,34 @@ function Get-PngBytes($bmp) {
     return , $ms.ToArray()
 }
 
-$sizes = 16, 20, 24, 32, 40, 48, 64, 128, 256
-$images = foreach ($s in $sizes) { , (Get-PngBytes (Draw-Icon $s)) }
+# Classic 32-bit bitmap (DIB) entry: header, BGRA rows bottom-up, then an empty AND mask.
+function Get-DibBytes($bmp) {
+    $w = $bmp.Width; $h = $bmp.Height
+    $ms = New-Object System.IO.MemoryStream
+    $bw = New-Object System.IO.BinaryWriter($ms)
+    $bw.Write([int]40); $bw.Write([int]$w); $bw.Write([int]($h * 2))   # height covers color + mask
+    $bw.Write([int16]1); $bw.Write([int16]32)
+    $bw.Write([int]0); $bw.Write([int]0); $bw.Write([int]0); $bw.Write([int]0); $bw.Write([int]0); $bw.Write([int]0)
+    for ($y = $h - 1; $y -ge 0; $y--) {
+        for ($x = 0; $x -lt $w; $x++) {
+            $c = $bmp.GetPixel($x, $y)
+            $bw.Write([byte]$c.B); $bw.Write([byte]$c.G); $bw.Write([byte]$c.R); $bw.Write([byte]$c.A)
+        }
+    }
+    $maskRow = [int][Math]::Ceiling($w / 32.0) * 4
+    $bw.Write((New-Object byte[] ($maskRow * $h)))
+    $bw.Flush()
+    return , $ms.ToArray()
+}
 
-# ICO container with PNG-compressed entries.
+$sizes = 16, 20, 24, 32, 40, 48, 64, 128, 256
+# Bitmaps for the small sizes (readable by every tool), PNG for 256 px as Windows recommends.
+$images = foreach ($s in $sizes) {
+    $bmp = Draw-Icon $s
+    if ($s -ge 256) { , (Get-PngBytes $bmp) } else { , (Get-DibBytes $bmp) }
+}
+
+# ICO container.
 $out = New-Object System.IO.MemoryStream
 $w = New-Object System.IO.BinaryWriter($out)
 $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]$sizes.Count)

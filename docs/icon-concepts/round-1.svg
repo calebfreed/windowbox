@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="220" viewBox="0 0 680 220">
+<rect width="680" height="220" fill="#FAF8FC"/>
+<style>
+.lbl{font-family:'Segoe UI',sans-serif;font-size:14px;font-weight:600;fill:#2B2440}
+.sub{font-family:'Segoe UI',sans-serif;font-size:12px;fill:#6B6380}
+</style>
+<g transform="translate(40,24)">
+<rect x="0" y="0" width="120" height="120" rx="28" fill="#C9B6FF"/>
+<rect x="30" y="18" width="60" height="56" rx="6" fill="#FFFFFF"/>
+<rect x="36" y="24" width="22" height="20" rx="2" fill="#BFE3FF"/>
+<rect x="62" y="24" width="22" height="20" rx="2" fill="#BFE3FF"/>
+<rect x="36" y="48" width="22" height="20" rx="2" fill="#BFE3FF"/>
+<rect x="62" y="48" width="22" height="20" rx="2" fill="#BFE3FF"/>
+<line x1="44" y1="84" x2="44" y2="74" stroke="#4FB286" stroke-width="3" stroke-linecap="round"/>
+<line x1="60" y1="84" x2="60" y2="72" stroke="#4FB286" stroke-width="3" stroke-linecap="round"/>
+<line x1="76" y1="84" x2="76" y2="74" stroke="#4FB286" stroke-width="3" stroke-linecap="round"/>
+<circle cx="44" cy="72" r="6" fill="#FFD166"/>
+<circle cx="60" cy="69" r="6.5" fill="#FF8FB1"/>
+<circle cx="76" cy="72" r="6" fill="#FFFFFF"/>
+<rect x="24" y="82" width="72" height="20" rx="5" fill="#FF8FB1"/>
+<rect x="24" y="82" width="72" height="5" rx="2" fill="#FF6F9A"/>
+<text class="lbl" x="60" y="152" text-anchor="middle">A · Window box</text>
+<text class="sub" x="60" y="170" text-anchor="middle">Literal and charming</text>
+</g>
+<g transform="translate(200,24)">
+<rect x="0" y="0" width="120" height="120" rx="28" fill="#FFB3CB"/>
+<rect x="24" y="24" width="72" height="72" rx="12" fill="none" stroke="#FFFFFF" stroke-width="7"/>
+<line x1="60" y1="27" x2="60" y2="93" stroke="#FFFFFF" stroke-width="6"/>
+<line x1="27" y1="60" x2="93" y2="60" stroke="#FFFFFF" stroke-width="6"/>
+<path d="M78 30 Q80 40 90 42 Q80 44 78 54 Q76 44 66 42 Q76 40 78 30 Z" fill="#FFFFFF"/>
+<circle cx="40" cy="76" r="3" fill="#FFFFFF"/>
+<text class="lbl" x="60" y="152" text-anchor="middle">B · Sparkle window</text>
+<text class="sub" x="60" y="170" text-anchor="middle">Simple, reads tiny</text>
+</g>
+<g transform="translate(360,24)">
+<rect x="0" y="0" width="120" height="120" rx="28" fill="#9EE6D0"/>
+<rect x="26" y="46" width="68" height="54" rx="6" fill="#B28DFF"/>
+<rect x="22" y="36" width="76" height="16" rx="5" fill="#C9B6FF"/>
+<rect x="55" y="36" width="10" height="64" fill="#FF8FB1"/>
+<path d="M60 36 C48 20 36 26 46 36 Z" fill="#FF8FB1"/>
+<path d="M60 36 C72 20 84 26 74 36 Z" fill="#FF8FB1"/>
+<rect x="34" y="58" width="16" height="14" rx="2" fill="#E9E1FF"/>
+<rect x="70" y="58" width="16" height="14" rx="2" fill="#E9E1FF"/>
+<rect x="34" y="76" width="16" height="14" rx="2" fill="#E9E1FF"/>
+<rect x="70" y="76" width="16" height="14" rx="2" fill="#E9E1FF"/>
+<text class="lbl" x="60" y="152" text-anchor="middle">C · Gift box</text>
+<text class="sub" x="60" y="170" text-anchor="middle">A box of goodies</text>
+</g>
+<g transform="translate(520,24)">
+<rect x="0" y="0" width="120" height="120" rx="28" fill="#FFD29A"/>
+<path d="M26 28 L40 80 L60 44 L80 80 L94 28" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="22" y="92" width="76" height="12" rx="6" fill="#FFFFFF"/>
+<circle cx="48" cy="98" r="3" fill="#FF8FB1"/>
+<circle cx="60" cy="98" r="3" fill="#B28DFF"/>
+<circle cx="72" cy="98" r="3" fill="#5ACDAF"/>
+<text class="lbl" x="60" y="152" text-anchor="middle">D · W monogram</text>
+<text class="sub" x="60" y="170" text-anchor="middle">Bold and brandable</text>
+</g>
+<text class="sub" x="340" y="208" text-anchor="middle">Windowbox icon concepts · round 1</text>
+</svg>

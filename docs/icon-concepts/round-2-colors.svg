@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="680" height="440" viewBox="0 0 680 440">
+<defs>
+<linearGradient id="brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8FB1"/><stop offset="1" stop-color="#B28DFF"/></linearGradient>
+<linearGradient id="sunset" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC371"/><stop offset="1" stop-color="#FF5F9E"/></linearGradient>
+<g id="glyph">
+<rect x="24" y="24" width="72" height="72" rx="12" fill="none" stroke="#FFFFFF" stroke-width="7"/>
+<line x1="60" y1="27" x2="60" y2="93" stroke="#FFFFFF" stroke-width="6"/>
+<line x1="27" y1="60" x2="93" y2="60" stroke="#FFFFFF" stroke-width="6"/>
+<circle cx="40" cy="76" r="3" fill="#FFFFFF"/>
+</g>
+<path id="spark" d="M78 30 Q80 40 90 42 Q80 44 78 54 Q76 44 66 42 Q76 40 78 30 Z"/>
+<g id="b1"><rect width="120" height="120" rx="28" fill="#FFB3CB"/><use href="#glyph"/><use href="#spark" fill="#FFFFFF"/></g>
+<g id="b2"><rect width="120" height="120" rx="28" fill="url(#brand)"/><use href="#glyph"/><use href="#spark" fill="#FFFFFF"/></g>
+<g id="b3"><rect width="120" height="120" rx="28" fill="#B9A2FF"/><use href="#glyph"/><use href="#spark" fill="#FFFFFF"/></g>
+<g id="b4"><rect width="120" height="120" rx="28" fill="#FFC59A"/><use href="#glyph"/><use href="#spark" fill="#FFFFFF"/></g>
+<g id="b5"><rect width="120" height="120" rx="28" fill="#7FD9BD"/><use href="#glyph"/><use href="#spark" fill="#FFFFFF"/></g>
+<g id="b6"><rect width="120" height="120" rx="28" fill="#8EC9FF"/><use href="#glyph"/><use href="#spark" fill="#FFFFFF"/></g>
+<g id="b7"><rect width="120" height="120" rx="28" fill="url(#sunset)"/><use href="#glyph"/><use href="#spark" fill="#FFFFFF"/></g>
+<g id="b8"><rect width="120" height="120" rx="28" fill="#1F2A44"/><use href="#glyph"/><use href="#spark" fill="#FF8FB1"/></g>
+</defs>
+<rect width="680" height="440" fill="#FAF8FC"/>
+<style>
+.lbl{font-family:'Segoe UI',sans-serif;font-size:14px;font-weight:600;fill:#2B2440}
+.sub{font-family:'Segoe UI',sans-serif;font-size:12px;fill:#6B6380}
+</style>
+
+<g transform="translate(40,20)">
+<use href="#b1" transform="scale(0.9167)"/>
+<rect x="0" y="118" width="110" height="30" rx="7" fill="#202020"/>
+<use href="#b1" transform="translate(28,121) scale(0.2)"/><use href="#b1" transform="translate(66,125) scale(0.1333)"/>
+<text class="lbl" x="55" y="170" text-anchor="middle">1 · Bubblegum</text>
+<text class="sub" x="55" y="186" text-anchor="middle">Soft pink</text>
+</g>
+<g transform="translate(200,20)">
+<use href="#b2" transform="scale(0.9167)"/>
+<rect x="0" y="118" width="110" height="30" rx="7" fill="#202020"/>
+<use href="#b2" transform="translate(28,121) scale(0.2)"/><use href="#b2" transform="translate(66,125) scale(0.1333)"/>
+<text class="lbl" x="55" y="170" text-anchor="middle">2 · Brand blend</text>
+<text class="sub" x="55" y="186" text-anchor="middle">Pink to lavender</text>
+</g>
+<g transform="translate(360,20)">
+<use href="#b3" transform="scale(0.9167)"/>
+<rect x="0" y="118" width="110" height="30" rx="7" fill="#202020"/>
+<use href="#b3" transform="translate(28,121) scale(0.2)"/><use href="#b3" transform="translate(66,125) scale(0.1333)"/>
+<text class="lbl" x="55" y="170" text-anchor="middle">3 · Lavender</text>
+<text class="sub" x="55" y="186" text-anchor="middle">Calm purple</text>
+</g>
+<g transform="translate(520,20)">
+<use href="#b4" transform="scale(0.9167)"/>
+<rect x="0" y="118" width="110" height="30" rx="7" fill="#202020"/>
+<use href="#b4" transform="translate(28,121) scale(0.2)"/><use href="#b4" transform="translate(66,125) scale(0.1333)"/>
+<text class="lbl" x="55" y="170" text-anchor="middle">4 · Peach</text>
+<text class="sub" x="55" y="186" text-anchor="middle">Warm and sunny</text>
+</g>
+
+<g transform="translate(40,226)">
+<use href="#b5" transform="scale(0.9167)"/>
+<rect x="0" y="118" width="110" height="30" rx="7" fill="#202020"/>
+<use href="#b5" transform="translate(28,121) scale(0.2)"/><use href="#b5" transform="translate(66,125) scale(0.1333)"/>
+<text class="lbl" x="55" y="170" text-anchor="middle">5 · Mint</text>
+<text class="sub" x="55" y="186" text-anchor="middle">Fresh green</text>
+</g>
+<g transform="translate(200,226)">
+<use href="#b6" transform="scale(0.9167)"/>
+<rect x="0" y="118" width="110" height="30" rx="7" fill="#202020"/>
+<use href="#b6" transform="translate(28,121) scale(0.2)"/><use href="#b6" transform="translate(66,125) scale(0.1333)"/>
+<text class="lbl" x="55" y="170" text-anchor="middle">6 · Sky</text>
+<text class="sub" x="55" y="186" text-anchor="middle">Clear blue</text>
+</g>
+<g transform="translate(360,226)">
+<use href="#b7" transform="scale(0.9167)"/>
+<rect x="0" y="118" width="110" height="30" rx="7" fill="#202020"/>
+<use href="#b7" transform="translate(28,121) scale(0.2)"/><use href="#b7" transform="translate(66,125) scale(0.1333)"/>
+<text class="lbl" x="55" y="170" text-anchor="middle">7 · Sunset</text>
+<text class="sub" x="55" y="186" text-anchor="middle">Gold to hot pink</text>
+</g>
+<g transform="translate(520,226)">
+<use href="#b8" transform="scale(0.9167)"/>
+<rect x="0" y="118" width="110" height="30" rx="7" fill="#202020"/>
+<use href="#b8" transform="translate(28,121) scale(0.2)"/><use href="#b8" transform="translate(66,125) scale(0.1333)"/>
+<text class="lbl" x="55" y="170" text-anchor="middle">8 · Midnight</text>
+<text class="sub" x="55" y="186" text-anchor="middle">Navy, pink sparkle</text>
+</g>
+</svg>
