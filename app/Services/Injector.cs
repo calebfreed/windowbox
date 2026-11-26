@@ -94,6 +94,16 @@ static class Injector
             string? dll = PrepareHookDll(out string? error);
             if (dll == null) return error;
 
+            // A previous run of the app may already have hooked this process. Never load a second
+            // helper, not even a newer build: two helpers would each see the other's change as
+            // "Windows reset it" and keep switching it back. A newer helper takes over the next
+            // time Windows restarts the Start menu host (as with Explorer).
+            if (HasModule(p, "TaskbarHook-"))
+            {
+                lock (StartMenuPids) StartMenuPids.Add(p.Id);
+                continue;
+            }
+
             error = Connect((uint)p.Id, dll);
             if (error == null)
                 lock (StartMenuPids) StartMenuPids.Add(p.Id);
@@ -101,6 +111,20 @@ static class Injector
                 lastError = error;
         }
         return lastError;
+    }
+
+    static bool HasModule(Process process, string namePrefix)
+    {
+        try
+        {
+            foreach (ProcessModule module in process.Modules)
+                if (module.ModuleName.StartsWith(namePrefix, StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        catch
+        {
+            // Can't list its modules: assume not hooked, connecting again is harmless.
+        }
+        return false;
     }
 
     static string? Connect(uint pid, string dll)

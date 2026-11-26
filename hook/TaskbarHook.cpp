@@ -651,9 +651,17 @@ static void StartListeners() {
             }
             HANDLE changed = CreateEventW(nullptr, FALSE, FALSE, nullptr);
             DWORD lastDump = ReadDword(L"DumpRequest");
-            while (RegNotifyChangeKeyValue(key, FALSE, REG_NOTIFY_CHANGE_LAST_SET, changed, TRUE) == ERROR_SUCCESS &&
-                   WaitForSingleObject(changed, INFINITE) == WAIT_OBJECT_0) {
-                Sleep(30);  // let the tray app finish writing all values
+            auto arm = [&] {
+                return RegNotifyChangeKeyValue(key, FALSE, REG_NOTIFY_CHANGE_LAST_SET, changed, TRUE) == ERROR_SUCCESS;
+            };
+            // One save writes about a dozen values, each its own notification. Re-arm after every
+            // wake and only apply once the key has been quiet for 60 ms, so a save applies once.
+            if (!arm()) return;
+            while (WaitForSingleObject(changed, INFINITE) == WAIT_OBJECT_0) {
+                if (!arm()) return;
+                while (WaitForSingleObject(changed, 60) == WAIT_OBJECT_0) {
+                    if (!arm()) return;
+                }
                 try {
                     DWORD dump = ReadDword(L"DumpRequest");
                     if (dump != lastDump) {

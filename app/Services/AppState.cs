@@ -32,11 +32,12 @@ sealed class AppState
         _saveTimer.Start();
     }
 
+    // The hooks watch the settings key and re-apply on their own once a save finishes, so
+    // saving is all it takes (signalling as well made Explorer apply twice).
     public void SaveNow()
     {
         _saveTimer.Stop();
         Settings.Save(active: !Settings.Paused);
-        Injector.SignalApply();
     }
 
     /// <summary>Puts the taskbar and Start menu back to normal (keeps the user's Paused choice).</summary>
@@ -44,6 +45,5 @@ sealed class AppState
     {
         _saveTimer.Stop();
         Settings.Save(active: false);
-        Injector.SignalApply();
     }
 }

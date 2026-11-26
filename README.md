@@ -45,6 +45,9 @@ them over your own wallpaper. Runs from the system tray.
 - If Windows resets a property the hook changed, the hook puts its value back and logs
   `Windows reset ...`. When styling is paused or the app exits, Windows' own latest value is
   restored.
+- **After updating the app:** Explorer and the Start menu keep the helper they already loaded
+  (two helpers in one process would fight). The new one takes over when Explorer or the Start
+  menu host restarts, or after signing out and back in.
 
 ## Build
 
