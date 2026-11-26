@@ -9,7 +9,14 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <AssemblyName>TaskbarStyler</AssemblyName>
     <RootNamespace>TaskbarStyler</RootNamespace>
+    <!-- The .exe's icon in File Explorer. Regenerate with assets\make-icon.ps1. -->
+    <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Also embedded, so the tray and windows can load crisp sizes from it. -->
+    <EmbeddedResource Include="app.ico" LogicalName="TaskbarStyler.app.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Include="..\hook\bin\TaskbarHook.dll" Link="TaskbarHook.dll"

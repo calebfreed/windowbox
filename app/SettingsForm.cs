@@ -49,6 +49,8 @@ sealed class SettingsForm : Form
     {
         _app = app;
         Text = "Taskbar Styler";
+        Icon = AppIcon.Full();
+        ShowIcon = true;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;

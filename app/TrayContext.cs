@@ -35,7 +35,7 @@ sealed class TrayContext : ApplicationContext
 
         _icon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = AppIcon.Sized(SystemInformation.SmallIconSize),
             Text = "Taskbar Styler",
             ContextMenuStrip = menu,
             Visible = true,
