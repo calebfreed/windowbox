@@ -159,8 +159,13 @@ static wux::Media::Brush Transparent() {
     return wux::Media::SolidColorBrush(winrt::Windows::UI::Colors::Transparent());
 }
 
-// Returns the brush for a mode, or nullptr for "Windows default".
-static wux::Media::Brush MakeBrush(DWORD mode, DWORD color, DWORD opacity) {
+using AcrylicSource = wux::Media::AcrylicBackgroundSource;
+
+// Returns the brush for a mode, or nullptr for "Windows default". `source` is the blur source
+// of Windows' own brush on that element: the taskbar can only draw an in-app backdrop, the
+// Start menu a host backdrop, so we copy whatever Windows uses there.
+static wux::Media::Brush MakeBrush(DWORD mode, DWORD color, DWORD opacity,
+                                   AcrylicSource source = AcrylicSource::HostBackdrop) {
     uint8_t r = (color >> 16) & 0xFF, g = (color >> 8) & 0xFF, b = color & 0xFF;
     switch (mode) {
     case 1:
@@ -170,9 +175,12 @@ static wux::Media::Brush MakeBrush(DWORD mode, DWORD color, DWORD opacity) {
             winrt::Windows::UI::Color{static_cast<uint8_t>(opacity * 255 / 100), r, g, b});
     case 3: {
         wux::Media::AcrylicBrush acrylic;
-        acrylic.BackgroundSource(wux::Media::AcrylicBackgroundSource::HostBackdrop);
+        acrylic.BackgroundSource(source);
         acrylic.TintColor(winrt::Windows::UI::Color{255, r, g, b});
         acrylic.TintOpacity(opacity / 100.0);
+        // Left on automatic, the luminosity layer is nearly opaque for dark tints and hides
+        // the blur. Tie it to the same slider: 0% = clear blur, 100% = solid color.
+        acrylic.TintLuminosityOpacity(winrt::box_value(opacity / 100.0).as<winrt::Windows::Foundation::IReference<double>>());
         acrylic.FallbackColor(winrt::Windows::UI::Color{255, r, g, b});
         return acrylic;
     }
@@ -201,19 +209,20 @@ static Insp BrushValue(bool use, wux::Media::Brush const& brush) {
 }
 
 // The properties each part controls. The order must not depend on the settings.
-static std::vector<PropTarget> Desired(Part part, Settings const& s) {
+static std::vector<PropTarget> Desired(Part part, Settings const& s,
+                                       AcrylicSource source = AcrylicSource::HostBackdrop) {
     using wux::Controls::Border;
     using wux::Shapes::Shape;
 
     switch (part) {
     case Part::TaskbarFill:
-        return {{Shape::FillProperty(), BrushValue(s.active, MakeBrush(s.mode, s.color, s.opacity))}};
+        return {{Shape::FillProperty(), BrushValue(s.active, MakeBrush(s.mode, s.color, s.opacity, source))}};
     case Part::TaskbarStroke:
         return {{Shape::FillProperty(), BrushValue(s.active && s.hideBorder, Transparent())}};
     case Part::StartBackground:
         return {
             {Border::BackgroundProperty(),
-             BrushValue(s.active, MakeBrush(s.StartMode(), s.StartColor(), s.StartOpacity()))},
+             BrushValue(s.active, MakeBrush(s.StartMode(), s.StartColor(), s.StartOpacity(), source))},
             {Border::BorderBrushProperty(), BrushValue(s.active && s.startHideBorder, Transparent())},
             {Border::CornerRadiusProperty(), CornerValue(s)},
         };
@@ -278,6 +287,7 @@ struct Tracked {
     Part part;
     UiThread ui;
     std::vector<PropState> props;
+    AcrylicSource source = AcrylicSource::HostBackdrop;  // copied from Windows' own brush
 };
 using TrackedPtr = std::shared_ptr<Tracked>;
 
@@ -318,7 +328,7 @@ static void Restore(wux::DependencyObject const& o, PropState& ps) {
 
 // Called on the element's UI thread.
 static void Apply(Tracked& t, wux::DependencyObject const& o, Settings const& s) {
-    auto desired = Desired(t.part, s);
+    auto desired = Desired(t.part, s, t.source);
     ApplyingScope scope;
     for (size_t i = 0; i < desired.size() && i < t.props.size(); ++i) {
         auto& ps = t.props[i];
@@ -350,10 +360,12 @@ static std::wstring Hex(winrt::Windows::UI::Color c) {
 static std::wstring Describe(Insp const& v) {
     if (!v) return L"null";
     if (v == wux::DependencyProperty::UnsetValue()) return L"unset";
-    if (auto b = v.try_as<wux::Media::SolidColorBrush>()) return L"Solid " + Hex(b.Color());
+    if (auto b = v.try_as<wux::Media::SolidColorBrush>())
+        return L"Solid " + Hex(b.Color()) + (b.Opacity() < 1 ? L" brush-opacity " + std::to_wstring(b.Opacity()).substr(0, 4) : L"");
     if (auto b = v.try_as<wux::Media::AcrylicBrush>())
         return L"Acrylic tint " + Hex(b.TintColor()) + L" x" + std::to_wstring(b.TintOpacity()).substr(0, 4) +
-               (b.BackgroundSource() == wux::Media::AcrylicBackgroundSource::HostBackdrop ? L" host" : L" app");
+               L" source " + std::to_wstring(static_cast<int>(b.BackgroundSource())) +
+               (b.TintLuminosityOpacity() ? L" lum " + std::to_wstring(b.TintLuminosityOpacity().Value()).substr(0, 4) : L"");
     if (auto r = v.try_as<winrt::Windows::Foundation::IReference<wux::CornerRadius>>())
         return L"Corner " + std::to_wstring(static_cast<int>(r.Value().TopLeft));
     return std::wstring(winrt::get_class_name(v));
@@ -419,6 +431,15 @@ static void Track(wux::DependencyObject const& element, Part part) {
     LogSettingsOnce(s);
     for (auto const& d : Desired(part, s)) t->props.push_back({d.prop});
 
+    // Use the same blur source as Windows' own acrylic on this element.
+    if (!t->props.empty()) {
+        if (auto windowsBrush = element.GetValue(t->props[0].prop).try_as<wux::Media::AcrylicBrush>()) {
+            t->source = windowsBrush.BackgroundSource();
+            Log(std::wstring(L"  Windows' acrylic on ") + PartName(part) + L" uses source " +
+                std::to_wstring(static_cast<int>(t->source)));
+        }
+    }
+
     // Windows sometimes resets these properties itself (for example while the taskbar
     // finishes starting up). When it does, remember its value and put ours back.
     std::weak_ptr<Tracked> weak = t;
@@ -438,6 +459,17 @@ static void Track(wux::DependencyObject const& element, Part part) {
                         return;
                     }
                     ps.original = local;
+                    if (auto windowsBrush = local.try_as<wux::Media::AcrylicBrush>();
+                        windowsBrush && windowsBrush.BackgroundSource() != tracked->source) {
+                        // Windows set its acrylic only now; rebuild ours with its blur source.
+                        tracked->source = windowsBrush.BackgroundSource();
+                        ps.ours = nullptr;  // keep `original`; Apply re-creates our brush
+                        auto saved = ps.original;
+                        Apply(*tracked, sender, CurrentSettings());
+                        ps.original = saved;
+                        LogReapply(tracked->part, false);
+                        return;
+                    }
                     ApplyingScope scope;
                     sender.SetValue(ps.prop, ps.ours);
                     LogReapply(tracked->part, false);
@@ -533,6 +565,23 @@ static void DumpTree(wux::DependencyObject const& o, int depth, std::wstring& ou
 }
 
 static void DumpAll() {
+    // Also report what every tracked element is drawing right now (in "Windows default"
+    // mode this shows Windows' own brushes).
+    {
+        std::vector<TrackedPtr> items;
+        {
+            std::lock_guard lock(g_lock);
+            PruneLocked();
+            items = *g_items;
+        }
+        for (auto const& t : items) t->ui.Run([t] {
+            try {
+                Verify(*t);
+            } catch (...) {
+            }
+        });
+    }
+
     std::vector<Root> roots;
     {
         std::lock_guard lock(g_rootLock);
