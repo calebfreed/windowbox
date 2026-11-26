@@ -1,7 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using TaskbarStyler.Controls;
-using Windows.Storage.Pickers;
+
 
 namespace TaskbarStyler.Pages;
 
@@ -128,21 +128,27 @@ public sealed partial class LooksPage : Page
 
     // ------------------------------------------------------------------ import / export
 
+    // The Windows App SDK pickers are made for unpackaged apps like this one (the older
+    // Windows.Storage pickers can fail to open). Everything, including opening the picker,
+    // is inside the try so a failure is logged and shown instead of silently dropped.
     async Task ExportAsync(Look look)
     {
-        var picker = new FileSavePicker
-        {
-            SuggestedFileName = look.Name,
-            SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
-        };
-        picker.FileTypeChoices.Add("Windowbox look", new List<string> { LooksService.FileExtension });
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, App.Current.MainWindowHandle);
-        var file = await picker.PickSaveFileAsync();
-        if (file == null) return;
         try
         {
-            LooksService.Export(look, file.Path);
-            ShowStatus(InfoBarSeverity.Success, "Exported", $"Saved to {file.Path}. Anyone with Windowbox can import it.");
+            var picker = new Microsoft.Windows.Storage.Pickers.FileSavePicker(App.Current.MainWindowId)
+            {
+                SuggestedFileName = look.Name,
+                SuggestedStartLocation = Microsoft.Windows.Storage.Pickers.PickerLocationId.DocumentsLibrary,
+            };
+            picker.FileTypeChoices.Add("Windowbox look", new List<string> { LooksService.FileExtension });
+            var result = await picker.PickSaveFileAsync();
+            if (result == null || string.IsNullOrEmpty(result.Path)) return;
+
+            string path = result.Path.EndsWith(LooksService.FileExtension, StringComparison.OrdinalIgnoreCase)
+                ? result.Path
+                : result.Path + LooksService.FileExtension;
+            LooksService.Export(look, path);
+            ShowStatus(InfoBarSeverity.Success, "Exported", $"Saved to {path}. Anyone with Windowbox can import it.");
         }
         catch (Exception ex)
         {
@@ -153,14 +159,17 @@ public sealed partial class LooksPage : Page
 
     async void Import_Click(object sender, RoutedEventArgs e)
     {
-        var picker = new FileOpenPicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
-        picker.FileTypeFilter.Add(LooksService.FileExtension);
-        WinRT.Interop.InitializeWithWindow.Initialize(picker, App.Current.MainWindowHandle);
-        var file = await picker.PickSingleFileAsync();
-        if (file == null) return;
         try
         {
-            var look = LooksService.Import(file.Path);
+            var picker = new Microsoft.Windows.Storage.Pickers.FileOpenPicker(App.Current.MainWindowId)
+            {
+                SuggestedStartLocation = Microsoft.Windows.Storage.Pickers.PickerLocationId.DocumentsLibrary,
+            };
+            picker.FileTypeFilter.Add(LooksService.FileExtension);
+            var result = await picker.PickSingleFileAsync();
+            if (result == null || string.IsNullOrEmpty(result.Path)) return;
+
+            var look = LooksService.Import(result.Path);
             ShowStatus(InfoBarSeverity.Success, "Imported", $"\"{look.Name}\" is in Your looks. Click it to apply.");
         }
         catch (Exception ex)

@@ -55,6 +55,9 @@ public partial class App : Application
     public IntPtr MainWindowHandle =>
         _window == null ? IntPtr.Zero : WinRT.Interop.WindowNative.GetWindowHandle(_window);
 
+    /// <summary>The main window's id, which the Windows App SDK file pickers need.</summary>
+    public Microsoft.UI.WindowId MainWindowId => _window?.AppWindow.Id ?? default;
+
     public void NavigateTo(string pageTag)
     {
         ShowMainWindow();
