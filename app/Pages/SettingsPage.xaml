@@ -24,7 +24,7 @@
             </c:SettingsCard>
             <c:SettingsCard Header="Quit Taskbar Styler" Description="Closing the window keeps it running in the tray. This puts Windows back to normal and exits.">
                 <c:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xE7E8;" />
+                    <FontIcon Glyph="&#xE711;" />
                 </c:SettingsCard.HeaderIcon>
                 <Button Content="Quit" Click="Quit_Click" />
             </c:SettingsCard>

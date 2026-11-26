@@ -45,6 +45,18 @@
                                   Padding="{TemplateBinding Padding}"
                                   MinHeight="{TemplateBinding MinHeight}"
                                   ColumnSpacing="16">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="IconPresenter.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                                                <Setter Target="HeaderText.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                                                <Setter Target="DescriptionText.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
@@ -56,7 +68,8 @@
                                                   VerticalAlignment="Center"
                                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                                    <TextBlock Text="{TemplateBinding Header}"
+                                    <TextBlock x:Name="HeaderText"
+                                               Text="{TemplateBinding Header}"
                                                Style="{StaticResource BodyTextBlockStyle}"
                                                TextWrapping="Wrap" />
                                     <TextBlock x:Name="DescriptionText"

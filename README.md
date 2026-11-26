@@ -2,11 +2,21 @@
 
 Restyles the real Windows 11 taskbar and Start menu: transparent, solid color, or acrylic
 blur. The taskbar's top line and the Start menu's outline can be hidden, and the Start
-menu's corner roundness can be changed. Runs from the system tray.
+menu's corner roundness can be changed. Changes apply instantly, and a live preview shows
+them over your own wallpaper. Runs from the system tray.
+
+![Taskbar Styler's home page](docs/screenshots/home.jpg)
+
+| Taskbar | Start menu | Settings |
+|---|---|---|
+| ![Taskbar page](docs/screenshots/taskbar.jpg) | ![Start menu page](docs/screenshots/start-menu.jpg) | ![Settings page](docs/screenshots/settings.jpg) |
 
 ## How it works
 
-- `app/` — C# tray app (WinForms). Saves settings to `HKCU\Software\TaskbarStyler`.
+- `app/` — C# app built with WinUI 3 (Windows App SDK, unpackaged, runtime bundled): a
+  Mica window with Home, Taskbar, Start menu and Settings pages, plus a Win32 tray icon.
+  Closing the window keeps it running in the tray; Quit puts Windows back to normal.
+  Settings are saved to `HKCU\Software\TaskbarStyler`.
 - `hook/` — C++ DLL that the tray app loads with `InitializeXamlDiagnosticsEx` (the same API
   TranslucentTB uses) into:
   - `explorer.exe`: `Taskbar.TaskbarBackground` → `Rectangle#BackgroundFill` / `#BackgroundStroke`

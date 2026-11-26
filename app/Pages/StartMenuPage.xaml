@@ -55,6 +55,9 @@
                 <ToggleSwitch x:Name="CornersToggle" Toggled="CornersToggle_Toggled" />
             </c:SettingsCard>
             <c:SettingsCard x:Name="CornersCard" Header="Corner radius" Description="0 for square corners">
+                <c:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE9E9;" />
+                </c:SettingsCard.HeaderIcon>
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <Slider x:Name="CornersSlider" Width="200" Minimum="0" Maximum="24" StepFrequency="1"
                             VerticalAlignment="Center" ValueChanged="CornersSlider_ValueChanged" />

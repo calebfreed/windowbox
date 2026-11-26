@@ -22,8 +22,12 @@ public sealed class SettingsCard : ContentControl
 
     public SettingsCard()
     {
-        IsEnabledChanged += (_, _) => Opacity = IsEnabled ? 1.0 : 0.5;
+        // Grey out the text like Windows Settings does. IsEnabledChanged doesn't fire for a card
+        // that starts out disabled, so the template also applies the state when it loads.
+        IsEnabledChanged += (_, _) => UpdateEnabledLook();
     }
+
+    void UpdateEnabledLook() => VisualStateManager.GoToState(this, IsEnabled ? "Normal" : "Disabled", true);
 
     public string Header
     {
@@ -49,12 +53,14 @@ public sealed class SettingsCard : ContentControl
         _description = GetTemplateChild("DescriptionText") as TextBlock;
         _icon = GetTemplateChild("IconPresenter") as FrameworkElement;
         UpdateParts();
+        UpdateEnabledLook();
     }
 
     void UpdateParts()
     {
         if (_description != null)
             _description.Visibility = string.IsNullOrEmpty(Description) ? Visibility.Collapsed : Visibility.Visible;
+        // An empty icon presenter crashed the page; give every card an icon to keep titles aligned.
         if (_icon != null)
             _icon.Visibility = HeaderIcon == null ? Visibility.Collapsed : Visibility.Visible;
     }
