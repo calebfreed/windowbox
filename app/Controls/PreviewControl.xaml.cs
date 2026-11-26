@@ -13,18 +13,21 @@ public sealed partial class PreviewControl : UserControl
         DependencyProperty.Register(nameof(ShowStartMenu), typeof(bool), typeof(PreviewControl),
             new PropertyMetadata(true, (d, _) => ((PreviewControl)d).Refresh()));
 
-    static ImageSource? _wallpaper;   // shared by every preview in the app
-
     public PreviewControl()
     {
         InitializeComponent();
         Loaded += (_, _) =>
         {
             App.State.SettingsChanged += Refresh;
+            WallpaperCache.Changed += LoadWallpaper;
             LoadWallpaper();
             Refresh();
         };
-        Unloaded += (_, _) => App.State.SettingsChanged -= Refresh;
+        Unloaded += (_, _) =>
+        {
+            App.State.SettingsChanged -= Refresh;
+            WallpaperCache.Changed -= LoadWallpaper;
+        };
     }
 
     public bool ShowStartMenu
@@ -35,17 +38,9 @@ public sealed partial class PreviewControl : UserControl
 
     void LoadWallpaper()
     {
-        try
-        {
-            if (_wallpaper == null && SystemInfo.WallpaperPath() is string path)
-                _wallpaper = new BitmapImage(new Uri(path)) { DecodePixelWidth = 1400 };
-            if (_wallpaper != null)
-                Desktop.Background = new ImageBrush { ImageSource = _wallpaper, Stretch = Stretch.UniformToFill };
-        }
-        catch (Exception ex)
-        {
-            SystemInfo.LogError("Loading wallpaper for preview", ex);   // keep the gradient
-        }
+        // No wallpaper (or it failed to load): keep the brand gradient.
+        if (WallpaperCache.Current is ImageSource wallpaper)
+            Desktop.Background = new ImageBrush { ImageSource = wallpaper, Stretch = Stretch.UniformToFill };
     }
 
     void Refresh()

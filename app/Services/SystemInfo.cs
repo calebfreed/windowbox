@@ -22,6 +22,11 @@ static class SystemInfo
         return result.Length > 0 && File.Exists(result) ? result : null;
     }
 
+    /// <summary>Sets the desktop wallpaper (all monitors) and saves it as the user's choice.</summary>
+    public static bool SetWallpaper(string path) =>
+        SystemParametersInfoW(0x0014 /* SPI_SETDESKWALLPAPER */, 0, new StringBuilder(path),
+                              0x01 /* SPIF_UPDATEINIFILE */ | 0x02 /* SPIF_SENDCHANGE */);
+
     public static void LogError(string context, Exception ex)
     {
         try

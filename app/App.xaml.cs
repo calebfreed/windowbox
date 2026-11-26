@@ -51,6 +51,16 @@ public partial class App : Application
         if (!StartHidden) ShowMainWindow();
     }
 
+    /// <summary>For file pickers, which need an owner window in an unpackaged app.</summary>
+    public IntPtr MainWindowHandle =>
+        _window == null ? IntPtr.Zero : WinRT.Interop.WindowNative.GetWindowHandle(_window);
+
+    public void NavigateTo(string pageTag)
+    {
+        ShowMainWindow();
+        _window!.NavigateTo(pageTag);
+    }
+
     public void ShowMainWindow()
     {
         _window ??= new MainWindow();

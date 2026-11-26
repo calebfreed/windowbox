@@ -37,6 +37,11 @@
                         <FontIcon Glyph="&#xE80F;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem Content="Looks" Tag="looks">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE771;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem Content="Taskbar" Tag="taskbar">
                     <NavigationViewItem.Icon>
                         <!-- A window outline whose bottom strip is the taskbar -->

@@ -13,6 +13,7 @@ namespace TaskbarStyler;
 public sealed partial class MainWindow : Window
 {
     bool _exiting;
+    bool _shownOnce;
 
     public MainWindow()
     {
@@ -42,7 +43,12 @@ public sealed partial class MainWindow : Window
             AppWindow.Hide();
         };
 
-        Activated += (_, _) => UpdateNotices();   // re-check after a visit to Windows Settings
+        // Re-check after a visit to Windows Settings (transparency, wallpaper).
+        Activated += (_, _) =>
+        {
+            UpdateNotices();
+            Controls.WallpaperCache.Refresh();
+        };
         App.State.SettingsChanged += UpdateNotices;
         App.State.Hooks.StatusChanged += UpdateNotices;
         UpdateNotices();
@@ -52,9 +58,18 @@ public sealed partial class MainWindow : Window
 
     public void ShowAndFocus()
     {
-        AppWindow.Show();
+        // The first time, Activate() shows the window itself. Calling AppWindow.Show() first can
+        // put the window on screen before its content is attached, leaving it black until resized.
+        if (_shownOnce) AppWindow.Show();
+        _shownOnce = true;
         Activate();
         SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+    }
+
+    public void NavigateTo(string tag)
+    {
+        var item = Nav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => (i.Tag as string) == tag);
+        if (item != null) Nav.SelectedItem = item;
     }
 
     public void CloseForExit()
@@ -69,6 +84,7 @@ public sealed partial class MainWindow : Window
             ? typeof(SettingsPage)
             : (args.SelectedItemContainer?.Tag as string) switch
             {
+                "looks" => typeof(LooksPage),
                 "taskbar" => typeof(TaskbarPage),
                 "start" => typeof(StartMenuPage),
                 _ => typeof(HomePage),

@@ -13,18 +13,18 @@ public sealed partial class HomePage : Page
     static readonly Color Pending = ColorHelper.FromArgb(255, 0xD2, 0x99, 0x22);
     static readonly Color Failure = ColorHelper.FromArgb(255, 0xF8, 0x51, 0x49);
 
-    readonly Button[] _quickButtons = new Button[4];
-    readonly Border[] _quickBars = new Border[4];
+    const int FeaturedCount = 3;
     bool _loading;
 
     public HomePage()
     {
         InitializeComponent();
-        BuildQuickStyles();
         Loaded += (_, _) =>
         {
             App.State.SettingsChanged += Refresh;
             App.State.Hooks.StatusChanged += RefreshStatus;
+            LooksService.LooksChanged += BuildLooks;
+            BuildLooks();
             Refresh();
             RefreshStatus();
         };
@@ -32,73 +32,31 @@ public sealed partial class HomePage : Page
         {
             App.State.SettingsChanged -= Refresh;
             App.State.Hooks.StatusChanged -= RefreshStatus;
+            LooksService.LooksChanged -= BuildLooks;
         };
     }
 
-    // One tile per style: a mini wallpaper with a taskbar strip in that style.
-    void BuildQuickStyles()
+    // Your saved looks first, topped up with built-ins.
+    void BuildLooks()
     {
-        for (int i = 0; i < 4; i++)
-        {
-            var bar = new Border { Height = 16, VerticalAlignment = VerticalAlignment.Bottom, CornerRadius = new CornerRadius(0, 0, 6, 6) };
-            var tile = new Border
-            {
-                Height = 76,
-                CornerRadius = new CornerRadius(6),
-                Background = (Brush)Application.Current.Resources["BrandGradientBrush"],
-                Child = bar,
-            };
-            var content = new StackPanel { Spacing = 8 };
-            content.Children.Add(tile);
-            content.Children.Add(new TextBlock { Text = StyleBrushes.ModeNames[i], HorizontalAlignment = HorizontalAlignment.Center });
-
-            var button = new Button
-            {
-                Content = content,
-                Tag = (StyleMode)i,
-                Padding = new Thickness(8, 8, 8, 10),
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            };
-            button.Click += Quick_Click;
-            Grid.SetColumn(button, i);
-            QuickStyles.Children.Add(button);
-            _quickButtons[i] = button;
-            _quickBars[i] = bar;
-        }
+        LooksGrid.Items.Clear();
+        var featured = LooksService.LoadSaved()
+            .Concat(LooksService.BuiltIns.Where(l => l.Id != "builtin-windows"))
+            .Take(FeaturedCount);
+        foreach (var look in featured) LooksGrid.Items.Add(new LookCard(look, null));
     }
 
-    void Quick_Click(object sender, RoutedEventArgs e)
+    void LooksGrid_ItemClick(object sender, ItemClickEventArgs e)
     {
-        var s = App.State.Settings;
-        s.Mode = (StyleMode)((Button)sender).Tag;
-        s.Paused = false;
-        App.State.Apply();
+        if (e.ClickedItem is LookCard card) LooksService.Apply(card.Look);
     }
+
+    void SeeAllLooks_Click(object sender, RoutedEventArgs e) => App.Current.NavigateTo("looks");
 
     void Refresh()
     {
-        var s = App.State.Settings;
-        var accent = new SolidColorBrush((Color)Application.Current.Resources["SystemAccentColor"]);
-        for (int i = 0; i < 4; i++)
-        {
-            _quickBars[i].Background = StyleBrushes.For((StyleMode)i, s.Color, s.Opacity);
-            bool selected = !s.Paused && (int)s.Mode == i;
-            if (selected)
-            {
-                _quickButtons[i].BorderBrush = accent;
-                _quickButtons[i].BorderThickness = new Thickness(2);
-            }
-            else
-            {
-                // Back to the button style's own border
-                _quickButtons[i].ClearValue(Control.BorderBrushProperty);
-                _quickButtons[i].ClearValue(Control.BorderThicknessProperty);
-            }
-        }
-
         _loading = true;
-        PauseToggle.IsOn = s.Paused;
+        PauseToggle.IsOn = App.State.Settings.Paused;
         _loading = false;
     }
 

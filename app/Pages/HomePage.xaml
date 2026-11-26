@@ -20,16 +20,15 @@
 
             <c:PreviewControl ShowStartMenu="True" />
 
-            <!-- Quick styles -->
-            <TextBlock Text="Quick styles" Style="{StaticResource SectionHeaderStyle}" />
-            <Grid x:Name="QuickStyles" ColumnSpacing="12">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
+            <!-- Looks -->
+            <Grid Margin="1,26,0,4">
+                <TextBlock Text="Looks" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                <HyperlinkButton Content="See all looks" HorizontalAlignment="Right" Click="SeeAllLooks_Click" />
             </Grid>
+            <GridView x:Name="LooksGrid"
+                      SelectionMode="None" IsItemClickEnabled="True" ItemClick="LooksGrid_ItemClick"
+                      ScrollViewer.VerticalScrollMode="Disabled"
+                      ScrollViewer.VerticalScrollBarVisibility="Disabled" />
 
             <!-- Status -->
             <TextBlock Text="Status" Style="{StaticResource SectionHeaderStyle}" />

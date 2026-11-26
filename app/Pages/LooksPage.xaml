@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="TaskbarStyler.Pages.LooksPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel MaxWidth="{StaticResource PageMaxWidth}" Padding="{StaticResource PagePadding}" Spacing="4">
+
+            <Grid ColumnSpacing="12" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="2">
+                    <TextBlock Text="Looks" Style="{StaticResource TitleTextBlockStyle}" />
+                    <TextBlock Text="A whole style in one click. Save your own, or share one as a file."
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Click="Import_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE8B5;" FontSize="14" />
+                            <TextBlock Text="Import" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource AccentButtonStyle}" Click="SaveCurrent_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE74E;" FontSize="14" />
+                            <TextBlock Text="Save current look" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <InfoBar x:Name="Status" IsOpen="False" Margin="0,4,0,0" />
+
+            <TextBlock Text="Your looks" Style="{StaticResource SectionHeaderStyle}" />
+            <TextBlock x:Name="SavedEmpty"
+                       Text="Nothing saved yet. Style the taskbar and Start menu the way you like, then choose Save current look."
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="1,0,0,6" />
+            <GridView x:Name="SavedGrid"
+                      SelectionMode="None" IsItemClickEnabled="True" ItemClick="Grid_ItemClick"
+                      ScrollViewer.VerticalScrollMode="Disabled"
+                      ScrollViewer.VerticalScrollBarVisibility="Disabled" />
+
+            <TextBlock Text="Built-in looks" Style="{StaticResource SectionHeaderStyle}" />
+            <GridView x:Name="BuiltInGrid"
+                      SelectionMode="None" IsItemClickEnabled="True" ItemClick="Grid_ItemClick"
+                      ScrollViewer.VerticalScrollMode="Disabled"
+                      ScrollViewer.VerticalScrollBarVisibility="Disabled" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>
