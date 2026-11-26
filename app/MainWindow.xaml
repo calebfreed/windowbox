@@ -3,7 +3,7 @@
     x:Class="TaskbarStyler.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Taskbar Styler">
+    Title="Windowbox">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -15,7 +15,7 @@
         <Grid x:Name="AppTitleBar" Padding="16,0,0,0">
             <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                 <Image Source="ms-appx:///Assets/logo.png" Width="18" Height="18" />
-                <TextBlock Text="Taskbar Styler" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+                <TextBlock Text="Windowbox" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
                 <Border Padding="6,1" CornerRadius="4" VerticalAlignment="Center"
                         Background="{ThemeResource SubtleFillColorSecondaryBrush}">
                     <TextBlock x:Name="VersionText" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

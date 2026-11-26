@@ -1,11 +1,13 @@
-# Taskbar Styler
+# Windowbox
+
+*Decorate your Windows.*
 
 Restyles the real Windows 11 taskbar and Start menu: transparent, solid color, or acrylic
 blur. The taskbar's top line and the Start menu's outline can be hidden, and the Start
 menu's corner roundness can be changed. Changes apply instantly, and a live preview shows
 them over your own wallpaper. Runs from the system tray.
 
-![Taskbar Styler's home page](docs/screenshots/home.jpg)
+![Windowbox's home page](docs/screenshots/home.jpg)
 
 | Taskbar | Start menu | Settings |
 |---|---|---|
@@ -57,11 +59,11 @@ Needs the .NET 10 SDK and Visual Studio Build Tools with the C++ workload.
 .\build.ps1
 ```
 
-Output: `out\TaskbarStyler.exe` (with `TaskbarHook.dll` next to it).
+Output: `out\Windowbox.exe` (with `TaskbarHook.dll` next to it).
 
 ## Note on running from Claude
 
 The Claude desktop app is a packaged (MSIX) app, so programs it starts get their AppData
 and HKCU writes redirected into its private storage, where Explorer can't see them. Start
-`TaskbarStyler.exe` from File Explorer (or `explorer.exe path\to\TaskbarStyler.exe`)
+`Windowbox.exe` from File Explorer (or `explorer.exe path\to\Windowbox.exe`)
 instead.

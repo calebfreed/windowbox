@@ -1,4 +1,4 @@
-# Draws the Taskbar Styler icon and writes app\app.ico (16-256 px) plus assets\icon-preview.png.
+# Draws the Windowbox icon and writes app\app.ico (16-256 px) plus assets\icon-preview.png.
 # Run with Windows PowerShell 5.1:  powershell -ExecutionPolicy Bypass -File assets\make-icon.ps1
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = 'Stop'

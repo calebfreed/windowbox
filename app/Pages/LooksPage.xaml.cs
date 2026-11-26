@@ -135,14 +135,14 @@ public sealed partial class LooksPage : Page
             SuggestedFileName = look.Name,
             SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
         };
-        picker.FileTypeChoices.Add("Taskbar Styler look", new List<string> { LooksService.FileExtension });
+        picker.FileTypeChoices.Add("Windowbox look", new List<string> { LooksService.FileExtension });
         WinRT.Interop.InitializeWithWindow.Initialize(picker, App.Current.MainWindowHandle);
         var file = await picker.PickSaveFileAsync();
         if (file == null) return;
         try
         {
             LooksService.Export(look, file.Path);
-            ShowStatus(InfoBarSeverity.Success, "Exported", $"Saved to {file.Path}. Anyone with Taskbar Styler can import it.");
+            ShowStatus(InfoBarSeverity.Success, "Exported", $"Saved to {file.Path}. Anyone with Windowbox can import it.");
         }
         catch (Exception ex)
         {

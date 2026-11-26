@@ -112,7 +112,7 @@ public sealed class Look
 /// <summary>Built-in and saved Looks: storage in %LOCALAPPDATA%\TaskbarStyler\looks, applying, sharing.</summary>
 static class LooksService
 {
-    public const string FileExtension = ".tslook";
+    public const string FileExtension = ".windowbox";
 
     public static string Folder { get; } = Path.Combine(Injector.DataDir, "looks");
 
@@ -228,7 +228,7 @@ static class LooksService
         }
     }
 
-    /// <summary>A .tslook file is a zip with look.json and, if the look has one, its wallpaper.</summary>
+    /// <summary>A .windowbox file is a zip with look.json and, if the look has one, its wallpaper.</summary>
     public static void Export(Look look, string destination)
     {
         if (File.Exists(destination)) File.Delete(destination);
@@ -251,7 +251,7 @@ static class LooksService
     public static Look Import(string source)
     {
         using var zip = ZipFile.OpenRead(source);
-        var jsonEntry = zip.GetEntry("look.json") ?? throw new InvalidDataException("This isn't a Taskbar Styler look.");
+        var jsonEntry = zip.GetEntry("look.json") ?? throw new InvalidDataException("This isn't a Windowbox look.");
         Look look;
         using (var stream = jsonEntry.Open())
             look = JsonSerializer.Deserialize<Look>(stream, Json) ?? throw new InvalidDataException("The look file is empty.");

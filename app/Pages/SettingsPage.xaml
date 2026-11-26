@@ -22,7 +22,7 @@
                 </c:SettingsCard.HeaderIcon>
                 <ToggleSwitch x:Name="PauseToggle" Toggled="PauseToggle_Toggled" />
             </c:SettingsCard>
-            <c:SettingsCard Header="Quit Taskbar Styler" Description="Closing the window keeps it running in the tray. This puts Windows back to normal and exits.">
+            <c:SettingsCard Header="Quit Windowbox" Description="Closing the window keeps it running in the tray. This puts Windows back to normal and exits.">
                 <c:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE711;" />
                 </c:SettingsCard.HeaderIcon>
@@ -45,7 +45,7 @@
             </c:SettingsCard>
 
             <TextBlock Text="About" Style="{StaticResource SectionHeaderStyle}" />
-            <c:SettingsCard x:Name="AboutCard" Header="Taskbar Styler">
+            <c:SettingsCard x:Name="AboutCard" Header="Windowbox">
                 <c:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE946;" />
                 </c:SettingsCard.HeaderIcon>

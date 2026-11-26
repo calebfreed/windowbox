@@ -156,7 +156,7 @@ static class Injector
         string source = Path.Combine(AppContext.BaseDirectory, "TaskbarHook.dll");
         if (!File.Exists(source))
         {
-            error = "TaskbarHook.dll is missing next to TaskbarStyler.exe.";
+            error = "TaskbarHook.dll is missing next to Windowbox.exe.";
             return null;
         }
 

@@ -45,7 +45,7 @@ sealed class TrayIcon : IDisposable
         };
         RegisterClassExW(ref wc);
         // A hidden top-level window (not message-only: those miss the TaskbarCreated broadcast).
-        _hwnd = CreateWindowExW(0, WindowClass, "Taskbar Styler", 0, 0, 0, 0, 0,
+        _hwnd = CreateWindowExW(0, WindowClass, "Windowbox", 0, 0, 0, 0, 0,
                                 IntPtr.Zero, IntPtr.Zero, instance, IntPtr.Zero);
         _icon = LoadImageW(IntPtr.Zero, iconPath, 1 /* IMAGE_ICON */,
                            GetSystemMetrics(49 /* SM_CXSMICON */), GetSystemMetrics(50 /* SM_CYSMICON */),

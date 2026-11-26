@@ -31,20 +31,20 @@ public partial class App : Application
         State = new AppState(DispatcherQueue.GetForCurrentThread());
         State.SaveNow();
 
-        _tray = new TrayIcon(Path.Combine(AppContext.BaseDirectory, "app.ico"), "Taskbar Styler");
+        _tray = new TrayIcon(Path.Combine(AppContext.BaseDirectory, "app.ico"), "Windowbox");
         _tray.Clicked += ShowMainWindow;
         _tray.ShowRequested += ShowMainWindow;
         _tray.ExplorerRestarted += State.Hooks.HookTaskbar;
         _tray.MenuProvider = () => new[]
         {
-            new TrayIcon.MenuItem("Open Taskbar Styler", ShowMainWindow),
+            new TrayIcon.MenuItem("Open Windowbox", ShowMainWindow),
             new TrayIcon.MenuItem("Pause styling", TogglePause, State.Settings.Paused),
             TrayIcon.MenuItem.Separator,
             new TrayIcon.MenuItem("Exit", Quit),
         };
         State.Hooks.ErrorRaised += message =>
         {
-            if (_window?.Visible != true) _tray.ShowNotification("Taskbar Styler", message);
+            if (_window?.Visible != true) _tray.ShowNotification("Windowbox", message);
         };
 
         State.Hooks.Start();

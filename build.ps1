@@ -1,4 +1,4 @@
-# Builds TaskbarHook.dll (C++) and TaskbarStyler.exe (C#) into .\out
+# Builds TaskbarHook.dll (C++) and Windowbox.exe (C#) into .\out
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 
@@ -25,6 +25,6 @@ if (Test-Path "$root\out") { Remove-Item "$root\out" -Recurse -Force }
 $platform = if ($arch -eq 'arm64') { 'ARM64' } else { 'x64' }
 dotnet publish "$root\app\TaskbarStyler.csproj" -c Release -r "win-$arch" -p:Platform=$platform `
     --self-contained false -o "$root\out" --nologo
-if ($LASTEXITCODE -ne 0) { throw 'TaskbarStyler.exe failed to build.' }
+if ($LASTEXITCODE -ne 0) { throw 'Windowbox.exe failed to build.' }
 
-Write-Host "`nBuilt: $root\out\TaskbarStyler.exe" -ForegroundColor Green
+Write-Host "`nBuilt: $root\out\Windowbox.exe" -ForegroundColor Green
