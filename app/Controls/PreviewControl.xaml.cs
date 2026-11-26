@@ -50,14 +50,13 @@ public sealed partial class PreviewControl : UserControl
         bool paused = s.Paused;
 
         TaskbarMock.Background = paused ? StyleBrushes.WindowsDefault() : StyleBrushes.For(s.Mode, s.Color, s.Opacity);
-        TaskbarMock.BorderBrush = StyleBrushes.TopLine(!paused && s.HideBorder);
+        TaskbarMock.BorderBrush = StyleBrushes.TopLine(!paused && s.HideBorder, paused ? StyleMode.Default : s.Mode);
 
         StartMock.Visibility = ShowStartMenu ? Visibility.Visible : Visibility.Collapsed;
         StartMock.Background = paused
             ? StyleBrushes.WindowsDefault()
             : StyleBrushes.For(s.EffectiveStartMode, s.EffectiveStartColor, s.EffectiveStartOpacity);
-        StartMock.BorderBrush = new SolidColorBrush(
-            !paused && s.StartHideBorder ? Colors.Transparent : ColorHelper.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
+        StartMock.BorderBrush = StyleBrushes.StartOutline(!paused && s.StartHideBorder, paused ? StyleMode.Default : s.EffectiveStartMode);
         StartMock.CornerRadius = new CornerRadius(!paused && s.StartCornerRadius >= 0 ? s.StartCornerRadius : 8);
     }
 }

@@ -4,7 +4,7 @@ using Color = Windows.UI.Color;
 
 namespace TaskbarStyler;
 
-public enum StyleMode { Default = 0, Clear = 1, Tinted = 2, Acrylic = 3 }
+public enum StyleMode { Default = 0, Clear = 1, Tinted = 2, Acrylic = 3, Glass = 4 }
 
 /// <summary>Settings shared with TaskbarHook.dll through HKCU\Software\TaskbarStyler.</summary>
 public sealed class StyleSettings

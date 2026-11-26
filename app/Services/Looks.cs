@@ -60,7 +60,7 @@ public sealed class LookStyle
     public bool Matches(StyleSettings s)
     {
         var current = From(s);
-        static bool Colored(StyleMode m) => m is StyleMode.Tinted or StyleMode.Acrylic;
+        static bool Colored(StyleMode m) => m is StyleMode.Tinted or StyleMode.Acrylic or StyleMode.Glass;
         bool Same(StyleMode m1, string c1, int o1, StyleMode m2, string c2, int o2) =>
             m1 == m2 && (!Colored(m1) || (string.Equals(c1, c2, StringComparison.OrdinalIgnoreCase) && o1 == o2));
 
@@ -123,6 +123,11 @@ static class LooksService
     public static IReadOnlyList<Look> BuiltIns { get; } = new[]
     {
         BuiltIn("windows", "Windows", new LookStyle()),
+        BuiltIn("liquid-glass", "Liquid glass", new LookStyle
+        {
+            // Clear white glass; the top line and Start outline become the light-catching edges.
+            Mode = StyleMode.Glass, Color = "#FFFFFF", Opacity = 22, StartCornerRadius = 20,
+        }),
         BuiltIn("glass", "Glass", new LookStyle
         {
             Mode = StyleMode.Clear, HideLine = true,
@@ -322,6 +327,13 @@ static class SystemTheme
     {
         using var key = Registry.CurrentUser.OpenSubKey(Key);
         return key?.GetValue("AppsUseLightTheme") is int v && v == 0;
+    }
+
+    /// <summary>Whether the taskbar and Start menu are dark (white text). Assumes dark if unset.</summary>
+    public static bool TaskbarIsDark()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(Key);
+        return key?.GetValue("SystemUsesLightTheme") is not int v || v == 0;
     }
 
     public static void Set(bool dark)

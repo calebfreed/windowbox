@@ -45,12 +45,11 @@ public sealed partial class LookCard : UserControl
     {
         var style = Look.Style;
         TaskbarMock.Background = StyleBrushes.For(style.Mode, ColorUtil.FromHex(style.Color), style.Opacity);
-        TaskbarMock.BorderBrush = StyleBrushes.TopLine(style.HideLine);
+        TaskbarMock.BorderBrush = StyleBrushes.TopLine(style.HideLine, style.Mode);
 
         StartMock.Background = StyleBrushes.For(style.EffectiveStartMode, ColorUtil.FromHex(style.EffectiveStartColor),
                                                 style.EffectiveStartOpacity);
-        StartMock.BorderBrush = new SolidColorBrush(
-            style.StartHideOutline ? Colors.Transparent : ColorHelper.FromArgb(0x40, 0xFF, 0xFF, 0xFF));
+        StartMock.BorderBrush = StyleBrushes.StartOutline(style.StartHideOutline, style.EffectiveStartMode);
         // The card is about a third of the real menu's size; scale the corners with it.
         double radius = style.StartCornerRadius >= 0 ? style.StartCornerRadius / 2.5 : 4;
         StartMock.CornerRadius = new CornerRadius(radius);

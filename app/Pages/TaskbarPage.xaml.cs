@@ -53,7 +53,7 @@ public sealed partial class TaskbarPage : Page
 
     void UpdateEnabled()
     {
-        bool colored = App.State.Settings.Mode is StyleMode.Tinted or StyleMode.Acrylic;
+        bool colored = App.State.Settings.Mode is StyleMode.Tinted or StyleMode.Acrylic or StyleMode.Glass;
         ColorCard.IsEnabled = colored;
         OpacityCard.IsEnabled = colored;
     }

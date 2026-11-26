@@ -14,6 +14,7 @@
 
 #include <winrt/base.h>
 #include <winrt/Windows.Foundation.h>
+#include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.System.h>
 #include <winrt/Windows.UI.h>
 #include <winrt/Windows.UI.Core.h>
@@ -161,6 +162,15 @@ static wux::Media::Brush Transparent() {
 
 using AcrylicSource = wux::Media::AcrylicBackgroundSource;
 
+// Is the taskbar and Start menu in dark mode (white text)? Assumes dark if it can't tell.
+static bool SystemUsesDarkTheme() {
+    DWORD value = 0, size = sizeof(value);
+    if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+                     L"SystemUsesLightTheme", RRF_RT_REG_DWORD, nullptr, &value, &size) != ERROR_SUCCESS)
+        return true;
+    return value == 0;
+}
+
 // Returns the brush for a mode, or nullptr for "Windows default". `source` is the blur source
 // of Windows' own brush on that element: the taskbar can only draw an in-app backdrop, the
 // Start menu a host backdrop, so we copy whatever Windows uses there.
@@ -184,9 +194,59 @@ static wux::Media::Brush MakeBrush(DWORD mode, DWORD color, DWORD opacity,
         acrylic.FallbackColor(winrt::Windows::UI::Color{255, r, g, b});
         return acrylic;
     }
+    case 4: {
+        // Liquid glass: a clear blur that keeps text readable. Like real "liquid glass"
+        // designs it shades itself for the text on it: smoky behind the white text of a dark
+        // taskbar, milky behind the dark text of a light one. The chosen color is mixed in
+        // so it keeps its character, and there's a minimum of frosting so pale wallpapers
+        // can't wash the text out. The opacity slider goes from there to frosted, never solid.
+        double o = opacity / 100.0;
+        uint8_t shade = SystemUsesDarkTheme() ? 0x10 : 0xF4;
+        auto mix = [shade](uint8_t c) { return static_cast<uint8_t>(c * 0.4 + shade * 0.6); };
+        winrt::Windows::UI::Color tint{255, mix(r), mix(g), mix(b)};
+        wux::Media::AcrylicBrush glass;
+        glass.BackgroundSource(source);
+        glass.TintColor(tint);
+        glass.TintOpacity(0.22 + o * 0.33);
+        glass.TintLuminosityOpacity(winrt::box_value(0.30 + o * 0.35).as<winrt::Windows::Foundation::IReference<double>>());
+        glass.FallbackColor(winrt::Windows::UI::Color{0xD0, tint.R, tint.G, tint.B});
+        return glass;
+    }
     default:
         return nullptr;
     }
+}
+
+constexpr DWORD kGlassMode = 4;
+
+// A white gradient for the glass highlights: `stops` are (offset, alpha) pairs.
+static wux::Media::Brush GlassGradient(winrt::Windows::Foundation::Point start, winrt::Windows::Foundation::Point end,
+                                       std::initializer_list<std::pair<double, uint8_t>> stops) {
+    wux::Media::LinearGradientBrush brush;
+    brush.StartPoint(start);
+    brush.EndPoint(end);
+    for (auto [offset, alpha] : stops) {
+        wux::Media::GradientStop stop;
+        stop.Color(winrt::Windows::UI::Color{alpha, 255, 255, 255});
+        stop.Offset(offset);
+        brush.GradientStops().Append(stop);
+    }
+    return brush;
+}
+
+// Taskbar top line: light catching the glass edge, brightest in the middle.
+static wux::Media::Brush GlassEdgeHighlight() {
+    return GlassGradient({0, 0.5f}, {1, 0.5f}, {{0.0, 0x18}, {0.5, 0xC0}, {1.0, 0x18}});
+}
+
+// Start menu outline: a glass rim, brightest at the top-left where the light hits.
+static wux::Media::Brush GlassRim() {
+    return GlassGradient({0, 0}, {1, 1}, {{0.0, 0xD0}, {0.45, 0x30}, {1.0, 0x78}});
+}
+
+// Start menu sheen: a soft reflection across the top. It sits behind the menu's content.
+static wux::Media::Brush GlassSheen() {
+    return GlassGradient({0.5f, 0}, {0.5f, 1}, {{0.0, 0x30}, {0.3, 0x0A}, {1.0, 0x00}});
 }
 
 // C++/WinRT's IInspectable (the bare name is the classic COM interface).
@@ -217,18 +277,31 @@ static std::vector<PropTarget> Desired(Part part, Settings const& s,
     switch (part) {
     case Part::TaskbarFill:
         return {{Shape::FillProperty(), BrushValue(s.active, MakeBrush(s.mode, s.color, s.opacity, source))}};
-    case Part::TaskbarStroke:
-        return {{Shape::FillProperty(), BrushValue(s.active && s.hideBorder, Transparent())}};
-    case Part::StartBackground:
+    case Part::TaskbarStroke: {
+        Insp line = nullptr;
+        if (s.active && s.hideBorder) line = Transparent();
+        else if (s.active && s.mode == kGlassMode) line = GlassEdgeHighlight();
+        return {{Shape::FillProperty(), line}};
+    }
+    case Part::StartBackground: {
+        Insp outline = nullptr;
+        if (s.active && s.startHideBorder) outline = Transparent();
+        else if (s.active && s.StartMode() == kGlassMode) outline = GlassRim();
         return {
             {Border::BackgroundProperty(),
              BrushValue(s.active, MakeBrush(s.StartMode(), s.StartColor(), s.StartOpacity(), source))},
-            {Border::BorderBrushProperty(), BrushValue(s.active && s.startHideBorder, Transparent())},
+            {Border::BorderBrushProperty(), outline},
             {Border::CornerRadiusProperty(), CornerValue(s)},
         };
-    case Part::StartOverlay:
+    }
+    case Part::StartOverlay: {
         // With a custom background, Windows' extra tint would muddy the chosen color.
-        return {{Border::BackgroundProperty(), BrushValue(s.active && s.StartMode() != 0, Transparent())}};
+        // Liquid glass puts a soft sheen there instead.
+        Insp overlay = nullptr;
+        if (s.active && s.StartMode() == kGlassMode) overlay = GlassSheen();
+        else if (s.active && s.StartMode() != 0) overlay = Transparent();
+        return {{Border::BackgroundProperty(), overlay}};
+    }
     case Part::StartShape:
         return {{Border::CornerRadiusProperty(), CornerValue(s)}};
     }

@@ -96,7 +96,7 @@ public sealed partial class MainWindow : Window
     void UpdateNotices()
     {
         var s = App.State.Settings;
-        bool blurChosen = s.Mode == StyleMode.Acrylic || s.EffectiveStartMode == StyleMode.Acrylic;
+        bool blurChosen = s.Mode is StyleMode.Acrylic or StyleMode.Glass || s.EffectiveStartMode is StyleMode.Acrylic or StyleMode.Glass;
         BlurWarning.IsOpen = !s.Paused && blurChosen && !SystemInfo.TransparencyEffectsOn();
 
         string? error = App.State.Hooks.TaskbarError ?? App.State.Hooks.StartMenuError;

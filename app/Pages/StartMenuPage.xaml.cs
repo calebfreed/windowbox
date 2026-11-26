@@ -83,7 +83,7 @@ public sealed partial class StartMenuPage : Page
         var s = App.State.Settings;
         bool own = !s.StartMatchTaskbar;
         ModeCard.IsEnabled = own;
-        bool colored = own && s.StartMode is StyleMode.Tinted or StyleMode.Acrylic;
+        bool colored = own && s.StartMode is StyleMode.Tinted or StyleMode.Acrylic or StyleMode.Glass;
         ColorCard.IsEnabled = colored;
         OpacityCard.IsEnabled = colored;
         CornersCard.IsEnabled = s.StartCornerRadius >= 0;
